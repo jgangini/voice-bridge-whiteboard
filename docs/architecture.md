@@ -2,6 +2,10 @@
 
 Voice Bridge Whiteboard compone el vídeo de la cámara y el diagrama en una ventana. OBS puede capturar esa ventana y publicarla como una cámara que Zoom lee.
 
+![Arquitectura de Whiteboard, desde la cámara y el micrófono hasta OBS y Zoom](assets/arquitectura.png)
+
+Sigue la ruta verde para el vídeo. Las otras flechas muestran el dictado, la planificación y el estado del lienzo.
+
 ## Componentes
 
 | Componente | Responsabilidad |
