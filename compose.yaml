@@ -1,0 +1,30 @@
+name: soniox-voice-bridge
+services:
+  engine:
+    build: .
+    ports:
+      - "127.0.0.1:18765:18765"
+    environment:
+      OUT_LANGUAGE: ${OUT_LANGUAGE:-en}
+      OUT_VOICE: ${OUT_VOICE:-Adrian}
+      IN_LANGUAGE: ${IN_LANGUAGE:-es}
+      IN_VOICE: ${IN_VOICE:-Maya}
+    volumes:
+      - type: bind
+        source: ./.secrets
+        target: /run/bridge-secrets
+        read_only: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/soniox-bridge", "--healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${BRIDGE_SUBNET:-10.254.197.0/28}

@@ -1,0 +1,7 @@
+{
+  "identifier": "main",
+  "description": "The local Voice Bridge window can call the application's typed native actions.",
+  "local": true,
+  "windows": ["main"],
+  "permissions": ["allow-voice-bridge", "allow-preview-voice-sample"]
+}

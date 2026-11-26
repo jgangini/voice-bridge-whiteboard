@@ -1,0 +1,101 @@
+{
+  "version": 2,
+  "icons": [
+    {
+      "file": "oci-ai-data-platform.svg",
+      "label": "OCI AI Data Platform (AIDP)",
+      "category": "Analytics and AI",
+      "aliases": [
+        "aidp",
+        "oci aidp",
+        "ai data platform workbench"
+      ],
+      "status": "current",
+      "source": "https://docs.oracle.com/en/solutions/ai-data-platform-data-science-workloads/img/aidp-ml-workloads-architecture-oracle.zip",
+      "source_page": "https://docs.oracle.com/en/solutions/ai-data-platform-data-science-workloads/",
+      "archive_member": "aidp-ml-workloads-architecture-oracle/aidp-ml-workloads-architecture.svg",
+      "archive_sha256": "2738aaf56a2bfbde2fbec4093451601c38e197d798e499b9c0cdb6a3cc540776",
+      "source_svg_sha256": "444e4b871add2cc582fc082b55ae1dab5ad1679594763ee909920e57037a73e7",
+      "sha256": "58b4fa7752679f7939ec3546625cde99ef97956c039755da645dcf0a7abd6099",
+      "preparation": {
+        "profile": "oci-outline",
+        "removed": [
+          {
+            "kind": "oci-white-underlay",
+            "tag": "path",
+            "fill": "white"
+          }
+        ],
+        "metadata_removed": 0,
+        "rights_notices": [],
+        "styles_inlined": 0,
+        "viewbox_from_dimensions": false,
+        "contrast": "review-on-both",
+        "source_sha256": "837e269811d74b99605fa9c43e219ac7351108ea39688dbd9b3117d186413cf8",
+        "conversion": [
+          "Extract vector component from Oracle Architecture Center SVG",
+          "Exclude separate workflow label paths",
+          "Fit viewport to component: 412 237 64 64"
+        ]
+      },
+      "derivation": "extracted-vector",
+      "retrieved_date": "2026-10-27",
+      "terms_url": "https://www.oracle.com/legal/terms/",
+      "source_group": "SVG root child 50, first subgroup; 18 source paths",
+      "source_context": "Spark Workflow and Agent Flow within AI Data Platform; same symbol used by the existing OCI architecture catalog for AIDP Workbench",
+      "approval": {
+        "status": "approved",
+        "date": "2026-10-27",
+        "sha256": "299724b4fba76f4c045fd5895f7e890e453187fe9b869e245cce69b45bf8fe61",
+        "confirmation": "Aprobar y guardar"
+      },
+      "library": "oci",
+      "name": "ai-data-platform",
+      "theme": "default",
+      "bundled_sha256": "299724b4fba76f4c045fd5895f7e890e453187fe9b869e245cce69b45bf8fe61",
+      "color": null
+    },
+    {
+      "file": "oci-object-storage.svg",
+      "label": "Storage - Object Storage",
+      "category": "Storage",
+      "aliases": [],
+      "status": "current",
+      "source": "https://docs.oracle.com/iaas/Content/Resources/Assets/OCI-Style-Guide-for-Drawio.zip",
+      "archive_member": "Storage - Object Storage",
+      "archive_sha256": "8e20646de88b6197f7b2ce941219fdb61e88b2b6276e3e7b5e0ce046445174e8",
+      "sha256": "608646d895d6afac5a0506b75704797ce0b13ea8fab7b3c800d6c7874a49ac11",
+      "preparation": {
+        "profile": "oci-outline",
+        "removed": [
+          {
+            "kind": "oci-white-underlay",
+            "tag": "path",
+            "fill": "#FFFFFF"
+          },
+          {
+            "kind": "oci-white-underlay",
+            "tag": "path",
+            "fill": "#FFFFFF"
+          }
+        ],
+        "metadata_removed": 0,
+        "rights_notices": [],
+        "styles_inlined": 0,
+        "viewbox_from_dimensions": false,
+        "contrast": "review-on-both",
+        "source_sha256": "1028583e9522c703c5b6d1bcd4484692c5e8f4726308943b6c93a2d08d3354a4",
+        "conversion": [
+          "static M/L/C stencil conversion",
+          "separate service label omitted",
+          "viewBox fitted to artwork"
+        ]
+      },
+      "library": "oci",
+      "name": "object-storage",
+      "theme": "default",
+      "bundled_sha256": "aa3b46d481a3a7c23e527094ee595800516617d5d47eb9804e95d9d0b1900a7f",
+      "color": null
+    }
+  ]
+}

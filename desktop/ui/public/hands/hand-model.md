@@ -1,0 +1,7 @@
+# Hand tracking assets
+
+The bundled `hand_landmarker.task` is the unmodified MediaPipe Hand Landmarker Full FP16 model, version 1. Its SHA-256 is `fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1`. [Versioned Google download](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task) · [Model card, checksum and license](https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full)
+
+The bundled `blaze_face_short_range.tflite` is the unmodified MediaPipe BlazeFace Short Range FP16 model, version 1. Its SHA-256 is `b4578f35940bf5a1a655214a1cce5cab13eba73c1297cd78e1a04c2380b0152f`. Whiteboard uses its face bounds to reject hand estimates whose wrist, palm and most landmarks overlap a face. [Versioned Google download](https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite) · [Model card, checksum and license](https://huggingface.co/litert-community/MediaPipe-FaceDetector-BlazeFace-Short-Range)
+
+The JavaScript loader and WebAssembly runtime are built from the pinned `@mediapipe/tasks-vision` dependency. The MediaPipe Authors provide the runtime and models under the [Apache License 2.0](hand-license.txt). Camera frames are processed on the device. [MediaPipe Hand Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker)

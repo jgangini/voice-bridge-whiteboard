@@ -1,0 +1,72 @@
+[
+  {
+    "id": "oci:data-lakehouse",
+    "file": "oci-data-lakehouse-default-54fbbbc71096.svg",
+    "label": "Autonomous AI Lakehouse",
+    "category": "Database",
+    "aliases": [
+      "Oracle Autonomous AI Lakehouse",
+      "Oracle AI Lakehouse",
+      "OCI Autonomous AI Lakehouse",
+      "Autonomous Lakehouse",
+      "AI Lakehouse",
+      "Data Lakehouse",
+      "lakehouse autonomo de IA"
+    ],
+    "status": "local-version-unverified",
+    "source": "Local OCI icon library",
+    "archive_member": "OCI_Uploaded to OMM/Database/Data Lakehouse.svg",
+    "source_page": "https://docs.oracle.com/en-us/iaas/Content/General/Reference/graphicsfordiagrams.htm",
+    "product_reference": "https://www.oracle.com/autonomous-database/autonomous-ai-lakehouse/",
+    "sha256": "54fbbbc7109648345cb6ef5031dfc2ccb7d00301b0243574080d9bd057b8abc5",
+    "preparation": {
+      "profile": "oci-outline",
+      "removed": [
+        {
+          "kind": "oci-white-underlay",
+          "tag": "path",
+          "fill": "#fcfbfa"
+        }
+      ],
+      "metadata_removed": 2,
+      "rights_notices": [],
+      "styles_inlined": 2,
+      "viewbox_from_dimensions": false,
+      "contrast": "review-on-both",
+      "source_sha256": "8ddc4afe3c747d469979c0ee925adc1cdc8a474efaf509b86a5680deccaa62b2"
+    }
+  },
+  {
+    "id": "oci:document-understanding",
+    "file": "oci-document-understanding-default-0c9f20a674fa.svg",
+    "label": "OCI Document Understanding",
+    "category": "Analytics & AI",
+    "aliases": [
+      "Document Understanding",
+      "Oracle Document Understanding",
+      "OCI AI Document Understanding"
+    ],
+    "status": "local-version-unverified",
+    "source": "Local OCI icon library",
+    "archive_member": "OCI_Uploaded to OMM/Analytics & AI/Document Understanding.svg",
+    "source_page": "https://docs.oracle.com/en-us/iaas/Content/General/Reference/graphicsfordiagrams.htm",
+    "product_reference": "https://www.oracle.com/artificial-intelligence/document-understanding/",
+    "sha256": "0c9f20a674fa980c9f34e46012655ede3ed256a36c3bf65dae94cef4861b4e8c",
+    "preparation": {
+      "profile": "oci-outline",
+      "removed": [
+        {
+          "kind": "oci-white-underlay",
+          "tag": "path",
+          "fill": "#fcfbfa"
+        }
+      ],
+      "metadata_removed": 1,
+      "rights_notices": [],
+      "styles_inlined": 2,
+      "viewbox_from_dimensions": false,
+      "contrast": "review-on-both",
+      "source_sha256": "c38baf930dc00f816efbf78edd1d19e33f9fe0fe6a638f3c38618be95eb7f5c1"
+    }
+  }
+]

@@ -1,0 +1,42 @@
+.board-captions {
+  position: absolute;
+  z-index: 3;
+  inset-inline: 1rem;
+  inset-block-end: clamp(.45rem, 2cqw, 1.2rem);
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  max-block-size: 4.4em;
+  overflow: hidden;
+  color: #f5fbff;
+  font-size: clamp(.82rem, 2.2cqw, 1.2rem);
+  line-height: 1.4;
+  pointer-events: none;
+  text-align: center;
+}
+
+.board-captions p {
+  flex-shrink: 0;
+  margin: 0;
+  max-inline-size: 47rem;
+  padding: .28em .62em;
+  border-radius: var(--radius);
+  background: rgb(0 0 0 / 68%);
+  overflow-wrap: anywhere;
+}
+
+.board-caption-service {
+  padding-inline: .12em;
+  border-radius: .18em;
+  background: #16445a;
+  color: #b3efff;
+  font-weight: 650;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .board-caption-service { animation: board-caption-recognition 360ms ease-out; }
+}
+
+@keyframes board-caption-recognition {
+  from { background: #28768c; color: #fff; }
+}

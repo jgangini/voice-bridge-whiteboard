@@ -1,0 +1,35 @@
+/target/
+/samples/
+/.secrets/
+/.env
+
+# Local tooling and publication evidence
+.sentrux/
+.sentruxignore
+.graphify/
+graphify-out/
+.graphifyignore
+.semble/
+.sembleignore
+.archify/
+.archifyignore
+AGENTS.md
+CLAUDE.md
+tmp/
+.codex/
+**/.github/workflows/
+**/.github/worflows/
+.vscode/
+/scripts/arch-preflight.ps1
+/scripts/arch-postflight.ps1
+
+# Optional local provider artwork
+/desktop/ui/public/board-icons/oci-*.svg
+/desktop/ui/public/board-icons/catalog/aws-*.svg
+/desktop/ui/public/board-icons/catalog/azure-*.svg
+/desktop/ui/public/board-icons/catalog/gcp-*.svg
+/desktop/ui/public/board-icons/catalog/oci-*.svg
+/desktop/ui/public/board-icons/catalog/commonhaus-*.svg
+
+# Unused local reference
+/desktop/assets/zoom-audio-guide.png

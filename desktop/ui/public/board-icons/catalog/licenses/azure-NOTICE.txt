@@ -1,0 +1,5 @@
+AZURE architecture artwork. Rights remain with the provider.
+Official source and usage guidance: https://learn.microsoft.com/en-us/azure/architecture/icons/
+Only static vector files are bundled. Background removals and source hashes are recorded per asset.
+Prepared derivatives are not claimed to be byte-identical official originals or an endorsement.
+Microsoft prohibits cropping, flipping, rotating, distorting or changing icon shape. Preserve the artwork.
