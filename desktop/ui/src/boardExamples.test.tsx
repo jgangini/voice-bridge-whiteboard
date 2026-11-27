@@ -1,9 +1,11 @@
-import { cleanup, render, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { BoardDiagram } from "./BoardDiagram";
 import { boardExample } from "./boardExamples";
 import { changeObject } from "./boardScene";
 import { createBoardObject, iconLayout, itemSize } from "./boardObjects";
+import { App } from "./App";
+import { defaultBoardAssistModel, defaultBoardReasoningEffort } from "./boardAssistModels";
 import { frontend } from "./runtime";
 
 afterEach(cleanup);
@@ -14,8 +16,63 @@ test("the old hybrid URL opens an empty board without linking back to the sample
     const url = new URL("http://127.0.0.1:5183/?scenario=empty&diagram=hybrid#whiteboard");
     const config = await frontend(url);
     expect(config.initialDiagram).toBeUndefined();
-    expect(config.savedSettingsHref).toBe("/#settings");
+    expect(config.demo?.savedSettingsHref).toBe("/#settings");
   } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+test.each(["empty", "error"])("the %s preview keeps its settings and activity disposable", async scenario => {
+  vi.stubEnv("MODE", "arko-ui");
+  const preferences = {
+    "whiteboard.speech-language": "en",
+    "voice-bridge.whiteboard.model": "gpt-6.2-sol",
+    "voice-bridge.whiteboard.effort": "high",
+    "voice-bridge.whiteboard.history.v1": JSON.stringify([{ at: 1, phrase: "private fixture", outcome: "done", context: "{}" }]),
+  };
+  const draftKey = "voice-bridge.whiteboard.draft.v1";
+  const savedDraft = JSON.stringify({ diagram: boardExample("oci") });
+  try {
+    sessionStorage.setItem(draftKey, savedDraft);
+    for (const [key, value] of Object.entries(preferences)) localStorage.setItem(key, value);
+    const config = await frontend(new URL(`http://localhost/?scenario=${scenario}`));
+    const { unmount } = render(<App {...config} startTab="settings" />);
+    const picker = (name: string) => screen.getByRole<HTMLSelectElement>("combobox", { name });
+    expect(picker("Dictation language").value).toBe("es");
+    expect(picker("Whiteboard AI model").value).toBe(defaultBoardAssistModel);
+    expect(picker("Reasoning effort").value).toBe(defaultBoardReasoningEffort);
+    fireEvent.change(picker("Dictation language"), { target: { value: "fr" } });
+    fireEvent.change(picker("Whiteboard AI model"), { target: { value: "gpt-6.2-astra" } });
+    fireEvent.change(picker("Reasoning effort"), { target: { value: "max" } });
+    expect(picker("Reasoning effort").value).toBe("max");
+    fireEvent.click(screen.getByRole("link", { name: "Whiteboard" }));
+    expect(await screen.findByRole("button", { name: "Activity history" })).toHaveProperty("disabled", true);
+    expect(screen.queryByLabelText("Oracle AI Data Platform", { selector: "text" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Square" }));
+    fireEvent.keyDown(screen.getByRole("group", { name: "Drawing surface" }), { key: "Enter" });
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    const activity = screen.getByRole("button", { name: "Activity history" });
+    expect(activity).toHaveProperty("disabled", false);
+    fireEvent.click(activity);
+    const dialog = document.querySelector("dialog")!;
+    dialog.showModal = () => { dialog.open = true; };
+    dialog.close = () => { dialog.open = false; };
+    fireEvent.click(screen.getByRole("button", { name: "Clear history" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Clear" }));
+    expect(activity).toHaveProperty("disabled", true);
+    unmount();
+    expect(sessionStorage.getItem(draftKey)).toBe(savedDraft);
+    for (const [key, value] of Object.entries(preferences)) expect(localStorage.getItem(key)).toBe(value);
+    render(<App {...config} startTab="settings" />);
+    expect(picker("Dictation language").value).toBe("es");
+    expect(picker("Whiteboard AI model").value).toBe(defaultBoardAssistModel);
+    expect(picker("Reasoning effort").value).toBe(defaultBoardReasoningEffort);
+    await screen.findByRole("button", { name: "Add OpenAI API key" });
+  } finally {
+    cleanup();
+    localStorage.clear();
+    sessionStorage.clear();
+    history.replaceState(null, "", "/");
     vi.unstubAllEnvs();
   }
 });

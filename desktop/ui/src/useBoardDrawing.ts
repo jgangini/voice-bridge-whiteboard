@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { Dispatch, RefObject } from "react";
 import { addObject, addStroke, changeObject, connectIcons, emptyDiagram, eraseMarks, removeBoardContent, type Diagram, type Point } from "./boardScene";
 import { boardItems, boardLabel, createBoardObject, isGroupOutline, maxBoardText, objectVoiceChanges, spokenIconName, type BoardItem, type BoardLink, type BoardObject, type BoardTool, type ObjectChanges, type SpokenBoardInsertion } from "./boardObjects";
@@ -8,7 +8,7 @@ import { applyAssistantPlan, assistantContext, placeBoardObject, planTurnReferen
 import type { BoardColor } from "./boardColors";
 import { appendActivity, recordActivity, type BoardActivity } from "./boardActivity";
 import { rememberBoardChange, type BoardMemory } from "./boardMemory";
-import { loadBoardAudit, loadBoardDraft, recordBoardTurn, saveBoardAudit, saveBoardDraft, type BoardAuditEntry } from "./boardAudit";
+import { isBoardAuditStorageEvent, loadBoardDraft, openBoardAuditStorage, readBoardAudit, readSessionAudit, recordBoardTurn, saveBoardDraft, persistAuditTurn, type BoardAuditEntry } from "./boardAudit";
 
 type Erase = { gesture: symbol; from: Point; to: Point };
 type Stroke = { stroke: Point[]; id: string; color?: BoardColor };
@@ -192,14 +192,50 @@ function styledPlacement(item: BoardObject, options?: InsertOptions): BoardObjec
   return item;
 }
 
-export function useBoardDrawing(visible: boolean, initialDiagram = emptyDiagram, color?: BoardColor, retainDraft = false) {
-  const [{ history, activity, audit }, sendEdit] = useReducer(reduceBoard, initialDiagram, diagram => ({
-    history: [(retainDraft && loadBoardDraft()) || { diagram }], activity: [], audit: loadBoardAudit(),
+function useBoardEdits(initialDiagram: Diagram, retainDraft: boolean, persistentHistory: boolean) {
+  const [board, setBoard] = useState<BoardState>(() => ({
+    history: [(retainDraft && loadBoardDraft()) || { diagram: initialDiagram }], activity: [], audit: [],
   }));
-  useLayoutEffect(() => saveBoardAudit(audit), [audit]);
+  const currentBoard = useRef(board);
+  const storage = useRef<Storage | undefined>(undefined);
+  useLayoutEffect(() => {
+    const active = persistentHistory ? openBoardAuditStorage() : undefined;
+    storage.current = active;
+    function refresh() {
+      let audit: BoardAuditEntry[];
+      try {
+        audit = active ? readBoardAudit(active) : persistentHistory ? readSessionAudit() : [];
+      } catch { return; }
+      currentBoard.current = { ...currentBoard.current, audit };
+      setBoard(currentBoard.current);
+    }
+    refresh();
+    function onStorage(event: StorageEvent) {
+      if (active && storage.current === active && isBoardAuditStorageEvent(event, active)) refresh();
+    }
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [persistentHistory]);
+  const dispatch = useCallback((action: BoardAction) => {
+    const previous = currentBoard.current;
+    let next = reduceBoard(previous, { action, now: Date.now() });
+    if (next.audit !== previous.audit && persistentHistory) {
+      const entry = action === "clearAudit" ? null : next.audit.at(-1)!;
+      const saved = persistAuditTurn(storage.current, entry, next.audit);
+      storage.current = saved.storage;
+      next = { ...next, audit: saved.audit };
+    }
+    currentBoard.current = next;
+    setBoard(next);
+  }, [persistentHistory]);
+  return { board, dispatch };
+}
+
+export function useBoardDrawing(visible: boolean, initialDiagram = emptyDiagram, color?: BoardColor, retainDraft = false, persistentHistory = true) {
+  const { board, dispatch } = useBoardEdits(initialDiagram, retainDraft, persistentHistory);
+  const { history, activity, audit } = board;
   const snapshot = history[history.length - 1];
   useLayoutEffect(() => { if (retainDraft) saveBoardDraft(snapshot); }, [retainDraft, snapshot]);
-  const dispatch = useCallback((action: BoardAction) => sendEdit({ action, now: Date.now() }), []);
   const boardVisible = useRef(visible);
   const objectId = useRef(0);
   const nextObjectId = useCallback(() => retainDraft ? crypto.randomUUID() : `object-${++objectId.current}`, [retainDraft]);

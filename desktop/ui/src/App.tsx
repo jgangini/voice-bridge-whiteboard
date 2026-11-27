@@ -80,15 +80,17 @@ function useOpenAiCredential(send: Send): OpenAiCredential {
   };
 }
 
-export function App({ send, startTab = "whiteboard", initialDiagram, savedSettingsHref, retainDraft = false }: {
-  send: Send; startTab?: Tab; initialDiagram?: Diagram; savedSettingsHref?: string;
+export function App({ send, startTab = "whiteboard", initialDiagram, demo, retainDraft = false }: {
+  send: Send; startTab?: Tab; initialDiagram?: Diagram; demo?: { savedSettingsHref: string };
   retainDraft?: boolean;
 }) {
   const { tab, settingsOpened, boardOpened, open } = useNavigation(startTab);
   const openAi = useOpenAiCredential(send);
-  const boardModel = useBoardModel();
+  const persistentProfile = demo === undefined;
+  const boardModel = useBoardModel(persistentProfile);
   const [settings, setSettings] = useState(defaults);
   const [language, setLanguage] = useState(() => {
+    if (!persistentProfile) return "es";
     try { return localStorage.getItem("whiteboard.speech-language") || "es"; }
     catch { return "es"; }
   });
@@ -106,6 +108,7 @@ export function App({ send, startTab = "whiteboard", initialDiagram, savedSettin
   }, [send]);
   function changeLanguage(value: string) {
     setLanguage(value);
+    if (!persistentProfile) return;
     try { localStorage.setItem("whiteboard.speech-language", value); } catch { /* Session-only preference. */ }
   }
 
@@ -118,11 +121,11 @@ export function App({ send, startTab = "whiteboard", initialDiagram, savedSettin
     <main id="app-content">
       {settingsOpened && <div className="settings-view" hidden={tab !== "settings"}>
         <Settings send={send} settings={settings} change={setSettings} visible={tab === "settings"} openAi={openAi}
-          savedSettingsHref={savedSettingsHref} boardModel={boardModel} language={language} changeLanguage={changeLanguage} />
+          savedSettingsHref={demo?.savedSettingsHref} boardModel={boardModel} language={language} changeLanguage={changeLanguage} />
       </div>}
       {boardOpened && <Suspense fallback={tab === "whiteboard" ? <BoardFooterNotice target={boardNotices} text="Opening whiteboard…" /> : null}>
         <Whiteboard active={tab === "whiteboard"} language={language} send={send} initialDiagram={initialDiagram} color={boardColor}
-          retainDraft={retainDraft && !initialDiagram}
+          retainDraft={persistentProfile && retainDraft && !initialDiagram} persistentHistory={persistentProfile}
           openAiConfigured={openAi.status === "configured"} model={boardModel.model} effort={boardModel.effort}
           visible={drawingVisible} onVisibilityChange={setDrawingVisible}
           cameraStatus={cameraStatus} setCameraStatus={setCameraStatus} noticeTarget={boardNotices} />

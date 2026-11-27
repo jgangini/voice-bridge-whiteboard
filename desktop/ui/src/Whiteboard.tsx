@@ -121,14 +121,14 @@ function useBoardTools(drawing: ReturnType<typeof useBoardDrawing>, { reserveIco
     arm, place, closeEditor, removeSelected };
 }
 
-export default function Whiteboard({ active, language, visible, onVisibilityChange, cameraStatus, setCameraStatus, noticeTarget, openAiConfigured, send, initialDiagram, color, model, effort, retainDraft }: {
+export default function Whiteboard({ active, language, visible, onVisibilityChange, cameraStatus, setCameraStatus, noticeTarget, openAiConfigured, send, initialDiagram, color, model, effort, retainDraft, persistentHistory }: {
   active: boolean; language: string; visible: boolean; onVisibilityChange: (visible: boolean) => void;
   cameraStatus: CameraStatus; setCameraStatus: (status: CameraStatus) => void;
   noticeTarget: HTMLSpanElement | null;
   openAiConfigured: boolean; send: Send; initialDiagram?: Diagram; color: BoardColor;
-  model: string; effort: string; retainDraft?: boolean;
+  model: string; effort: string; retainDraft?: boolean; persistentHistory?: boolean;
 }) {
-  const drawing = useBoardDrawing(visible, initialDiagram, color, retainDraft);
+  const drawing = useBoardDrawing(visible, initialDiagram, color, retainDraft, persistentHistory);
   const { diagram, undo, canUndo, draft, activity, audit, notePoint, eraseAt, resetAim,
     insertObject, updateObject } = drawing;
   const [eraser, setEraser] = useState<Point | null>(null);

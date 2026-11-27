@@ -126,7 +126,7 @@ export function BoardActivityHistory({ entries, clearAudit }: { entries: BoardAu
     </div>
     <dialog ref={confirmation} className="board-clear-dialog" aria-labelledby={confirmId} aria-describedby={descriptionId}>
       <h2 id={confirmId}>Clear activity history?</h2>
-      <p id={descriptionId}>This permanently deletes the activity records for this tab. Your diagram stays on the board.</p>
+      <p id={descriptionId}>This clears all entries in the activity history. Your diagram stays on the board.</p>
       <div className="actions">
         <button type="button" onClick={() => confirmation.current?.close()}>Cancel</button>
         <button type="button" className="remove-key" onClick={() => {

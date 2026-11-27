@@ -14,7 +14,7 @@ const nativeSend: Send = async <R extends Request>(request: R, signal?: AbortSig
 };
 
 export async function frontend(location: Pick<Location, "search" | "pathname">): Promise<{
-  send: Send; initialDiagram?: Diagram; savedSettingsHref?: string;
+  send: Send; initialDiagram?: Diagram; demo?: { savedSettingsHref: string };
   retainDraft?: boolean;
 }> {
   if (isTauri()) return { send: nativeSend, retainDraft: true };
@@ -28,8 +28,8 @@ export async function frontend(location: Pick<Location, "search" | "pathname">):
     const initialDiagram = example ? (await import("./boardExamples")).boardExample(example) : undefined;
     if (initialDiagram) document.title = `Whiteboard · ${example?.toUpperCase()}`;
     query.delete("scenario");
-    const savedSettingsHref = fixture ? `${location.pathname}${query.size ? `?${query}` : ""}#settings` : undefined;
-    return { send: demoSend(scenario, !fixture), initialDiagram, savedSettingsHref,
+    const demo = fixture ? { savedSettingsHref: `${location.pathname}${query.size ? `?${query}` : ""}#settings` } : undefined;
+    return { send: demoSend(scenario, !fixture), initialDiagram, demo,
       retainDraft: !fixture && !initialDiagram };
   }
   throw new Error("Open this UI in the desktop app, or run the Arko UI development mode.");

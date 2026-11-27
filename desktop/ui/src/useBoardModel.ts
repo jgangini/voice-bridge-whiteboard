@@ -4,6 +4,8 @@ import { defaultBoardAssistModel, defaultBoardReasoningEffort, isBoardAssistMode
 const modelStorageKey = "voice-bridge.whiteboard.model";
 const effortStorageKey = "voice-bridge.whiteboard.effort";
 
+const defaultSettings = { model: defaultBoardAssistModel, effort: defaultBoardReasoningEffort };
+
 function storedSettings() {
   try {
     const saved = localStorage.getItem(modelStorageKey);
@@ -11,16 +13,17 @@ function storedSettings() {
     const effort = localStorage.getItem(effortStorageKey);
     return { model, effort: supportsBoardReasoning(model, effort) ? effort : defaultBoardReasoningEffort };
   } catch {
-    return { model: defaultBoardAssistModel, effort: defaultBoardReasoningEffort };
+    return defaultSettings;
   }
 }
 
-export function useBoardModel() {
-  const [settings, setSettings] = useState(storedSettings);
+export function useBoardModel(persistent: boolean) {
+  const [settings, setSettings] = useState(() => persistent ? storedSettings() : defaultSettings);
   const [error, setError] = useState("");
 
   function save(model: string, effort: string) {
     setSettings({ model, effort });
+    if (!persistent) return;
     try {
       localStorage.setItem(modelStorageKey, model);
       localStorage.setItem(effortStorageKey, effort);

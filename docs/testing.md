@@ -11,6 +11,8 @@ npm run build
 
 Las pruebas cubren la edición del lienzo, la colocación y el enrutado de servicios, el historial, la memoria entre sesiones de cámara y el consentimiento del micrófono con adaptadores de prueba. Vite crea `desktop/ui/dist` para Tauri. Para probar Whiteboard en el navegador, usa `npm run dev` y la [URL de Whiteboard](http://127.0.0.1:5183/#whiteboard).
 
+Para probar con datos desechables, abre la [demo vacía](http://127.0.0.1:5183/?scenario=empty#whiteboard). Cambia el idioma o el modelo, dibuja una figura y pulsa **Undo** para generar actividad. Al recargar, la demo empieza de nuevo. Puedes abrir la URL habitual en otra pestaña para comprobar que conserva su historial y sus preferencias.
+
 ## Prueba con cámara y Zoom
 
 1. Sigue el [tutorial](tutorial.md) con la cámara y el micrófono apropiados. Confirma que el diagrama de ejemplo aparece en la vista de OBS y luego en la vista previa de Zoom.
