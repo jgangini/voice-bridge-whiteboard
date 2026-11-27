@@ -41,7 +41,10 @@ test("Settings remembers the Whiteboard model and compatible effort beneath the 
     localStorage.setItem(storageKey, "retired-model");
     localStorage.setItem(effortKey, "retired-effort");
     const first = render(<App send={send} startTab="settings" />);
-    const section = screen.getByRole("region", { name: "Whiteboard AI Assistant" });
+    const controls = screen.getByRole("region", { name: "Settings controls" });
+    const section = within(controls).getByRole("region", { name: "Whiteboard AI Assistant" });
+    const project = within(controls).getByRole("region", { name: "Soniox Project API" });
+    expect(project.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(section).getByLabelText("OpenAI API Key")).toBeTruthy();
     const model = within(section).getByRole<HTMLSelectElement>("combobox", { name: "Whiteboard AI model" });
     const reasoning = within(section).getByRole<HTMLSelectElement>("combobox", { name: "Reasoning effort" });

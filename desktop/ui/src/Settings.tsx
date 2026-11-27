@@ -144,26 +144,21 @@ export function Settings({ send, settings, change, visible, openAi, savedSetting
       <header className="panel-header">
         <div>
           <h1 id="settings-title">Settings</h1>
-          <p className="muted">Choose the language and Soniox project for voice commands.</p>
+          <p className="muted">Manage dictation, API keys, and the Whiteboard AI model.</p>
           {savedSettingsHref && <p className="muted">Demo settings. <a href={savedSettingsHref}>Open saved settings</a></p>}
         </div>
       </header>
-      <div className="settings-fields" role="region" aria-label="Settings controls" tabIndex={0}>
+      <div className="settings-fields" role="region" aria-label="Settings controls">
         <div className="settings-group">
           <Picker id="dictation-language" label="Dictation language" language value={language} onChange={changeLanguage} />
         </div>
         <ProjectKeySettings value={settings.projectKey} editing={editing} setEditing={setEditing} removal={removal}
           save={async value => change({ projectKey: await send({ action: "save_project_key", value }) })} />
+        <section className="settings-group" aria-labelledby="assistant-title">
+          <h2 id="assistant-title">Whiteboard AI Assistant</h2>
+          <OpenAiSettings credential={openAi} visible={visible} boardModel={boardModel} send={send} />
+        </section>
       </div>
-    </section>
-    <section className="secondary-pane" aria-labelledby="assistant-title">
-      <header className="panel-header">
-        <div>
-          <h2 id="assistant-title" className="panel-title">Whiteboard AI Assistant</h2>
-          <p className="muted">Choose the OpenAI model that turns voice commands into diagram edits.</p>
-        </div>
-      </header>
-      <OpenAiSettings credential={openAi} visible={visible} boardModel={boardModel} send={send} />
     </section>
   </div>;
 }
