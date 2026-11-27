@@ -1,4 +1,4 @@
-use crate::openai_key;
+use crate::credential::Key;
 use reqwest::blocking::{Client, RequestBuilder};
 use serde::{Deserialize, Deserializer};
 use std::collections::{BTreeMap, BTreeSet};
@@ -139,7 +139,7 @@ fn list_request(key: &str) -> Result<RequestBuilder, String> {
 }
 
 pub(super) fn list() -> Result<Vec<String>, String> {
-    let response = list_request(&openai_key::read()?)?
+    let response = list_request(&Key::OpenAi.read()?)?
         .send()
         .map_err(|_| "Could not reach OpenAI. Try again.")?;
     match response.status().as_u16() {

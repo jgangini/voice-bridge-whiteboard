@@ -43,8 +43,13 @@ npm run dev
 3. Para dictar comandos, guarda tus propias claves de **Soniox** y **OpenAI** en **Settings** y activa **AI Assistant** en Whiteboard. Consulta el [tutorial de voz, OBS y Zoom](docs/tutorial.md).
 4. Para presentar, comparte la ventana por Zoom o envíala a **OBS Virtual Camera**. La [guía de captura](docs/tutorial.md#presentar-en-zoom-con-obs) explica el encuadre y qué micrófono elegir.
 
-El asistente funciona con claves de proveedores y puede incurrir en consumo de sus APIs. La web de desarrollo escucha en `127.0.0.1`. El videotutorial puede demostrarse desde esa vista local. El instalador de escritorio completo y el puente de traducción bidireccional tienen una dependencia adicional descrita en la [guía de pruebas](docs/testing.md#componentes-de-escritorio-y-audio).
+## Instalación en Windows
 
+Descarga el instalador x64 de la [página de versiones](https://github.com/jgangini/voice-bridge-whiteboard/releases) y abre **Voice Bridge Whiteboard** desde Inicio. Puedes dibujar con el ratón en cuanto abras la aplicación. Instala OBS solo si quieres presentar la composición como cámara virtual.
+
+Para compilar el instalador usa Windows x64, Rust MSVC, las herramientas C++ de Visual Studio, Node.js y WebView2. Desde la raíz y después de instalar las dependencias de la interfaz con `npm ci` en `desktop/ui`, ejecuta `./scripts/build-package.ps1`. El instalador de usuario se genera en `target/distribution/`.
+
+Whiteboard guarda sus propias claves de Soniox y OpenAI con protección de Windows. Si venías de la aplicación combinada, vuelve a ingresarlas en **Settings** y elige **Dictation language**. El consumo de las API se factura en tus cuentas de los proveedores. Para traducir audio de la reunión instala [Voice Bridge](https://github.com/jgangini/voice-bridge).
 ## Documentación
 
 - [Arquitectura](docs/architecture.md) para seguir las rutas de cámara, voz y vídeo.

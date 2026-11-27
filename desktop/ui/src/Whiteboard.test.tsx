@@ -148,7 +148,7 @@ function stagePointer(target: Element, type: string, clientX: number, clientY: n
 }
 
 test("clicking any active tool again restores selection mode", async () => {
-  render(<App send={demoSend()} demo startTab="whiteboard" />);
+  render(<App send={demoSend()} startTab="whiteboard" />);
   const group = await screen.findByRole("group", { name: "Tools" });
   const buttons = within(group).getAllByRole("button");
   const active = () => buttons.filter(button => button.getAttribute("aria-pressed") === "true");
@@ -166,7 +166,7 @@ test("clicking any active tool again restores selection mode", async () => {
 });
 
 test("clicking with Icon marks a position without adding a cube to the diagram", async () => {
-  render(<App send={demoSend()} demo startTab="whiteboard" />);
+  render(<App send={demoSend()} startTab="whiteboard" />);
   fireEvent.click(await screen.findByRole("button", { name: "Icon" }));
   const stage = screen.getByRole("group", { name: "Drawing surface" });
   expect(within(stage).queryByText("Place icon")).toBeNull();
@@ -209,7 +209,7 @@ test("dictating an icon inside a region uses the diagram assistant and undo rest
     groups: [{ label: "Región de Chicago", members: ["AIDP", "Object Storage", lakehouse] }] };
   const respond = vi.fn(async (_request: BoardAssistInput) => plan);
   const existing = { ...legacyServiceDiagram, arrow: null };
-  render(<App send={assistantFixture(respond)} demo startTab="settings" initialDiagram={existing} />);
+  render(<App send={assistantFixture(respond)} startTab="settings" initialDiagram={existing} />);
   fireEvent.change(await screen.findByRole("combobox", { name: "Whiteboard AI model" }), { target: { value: "gpt-6.1-terra" } });
   fireEvent.change(screen.getByRole("combobox", { name: "Reasoning effort" }), { target: { value: "medium" } });
   localStorage.removeItem("voice-bridge.whiteboard.model");
@@ -246,7 +246,7 @@ test("an uncertain cloud location omits only the region and still draws the conf
     edges: [{ from: "Intake", to: "Processor" }],
     groups: [{ label: "Región de Ashburn", members: ["Intake", "Processor"] }],
   }));
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" />);
   fireEvent.click(await screen.findByRole("switch", { name: "AI Assistant" }));
   act(() => final("Intake envía pedidos a Processor dentro de la región de Anschburg."));
   const drawing = screen.getByRole("img", { name: "Whiteboard drawing" });
@@ -261,7 +261,7 @@ test("dictation starts at the center after incidental pointer movement near the 
     final = callback;
     return { listening: true, starting: false, start: vi.fn(), stop: vi.fn(), error: "" };
   });
-  render(<App send={assistantFixture(async () => ({ icon: null, nodes: [], edges: [] }))} demo startTab="whiteboard" />);
+  render(<App send={assistantFixture(async () => ({ icon: null, nodes: [], edges: [] }))} startTab="whiteboard" />);
   fireEvent.click(await screen.findByRole("switch", { name: "AI Assistant" }));
   const stage = screen.getByRole("group", { name: "Drawing surface" });
   vi.spyOn(stage, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 960, 540));
@@ -278,7 +278,7 @@ test("the local service list logs an unconfirmed region while retaining recogniz
     return { listening: true, starting: false, start: vi.fn(), stop: vi.fn(), error: "" };
   });
   const respond = vi.fn(async () => ({ icon: null, nodes: [], edges: [] }));
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" />);
   fireEvent.click(await screen.findByRole("switch", { name: "AI Assistant" }));
   act(() => final("Agrega OCI Functions en la región de Marabunta."));
   const stage = screen.getByRole("group", { name: "Drawing surface" });
@@ -295,7 +295,7 @@ test("recorded dictation groups both OCI services and resolves the file event fl
     return { listening: true, starting: false, start: vi.fn(), stop: vi.fn(), error: "" };
   });
   const respond = vi.fn(async () => ({ icon: null, nodes: [], edges: [] }));
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" />);
   fireEvent.click(await screen.findByRole("switch", { name: "AI Assistant" }));
   vi.useFakeTimers();
   try {
@@ -342,7 +342,7 @@ test("voice spelling recovery uses the active cloud, preserves icon identity and
     return { listening: true, starting: false, start: vi.fn(), stop: vi.fn(), error: "" };
   });
   const respond = vi.fn(async () => ({ icon: null, nodes: [], edges: [] }));
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" />);
   fireEvent.click(await screen.findByRole("switch", { name: "AI Assistant" }));
   const drawing = screen.getByRole("img", { name: "Whiteboard drawing" });
   const say = async (text: string) => { await act(async () => final(text)); };
@@ -372,7 +372,7 @@ test("spoken move and delete edit the selected service, preserve undo, and updat
     return { listening: true, starting: false, start: vi.fn(), stop: vi.fn(), error: "" };
   });
   const respond = vi.fn(async (_request: BoardAssistInput) => ({ icon: null, nodes: [], edges: [] }));
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" initialDiagram={legacyServiceDiagram} />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" initialDiagram={legacyServiceDiagram} />);
   fireEvent.click(await screen.findByRole("switch", { name: "AI Assistant" }));
   const stage = screen.getByRole("group", { name: "Drawing surface" });
   vi.spyOn(stage, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 960, 540));
@@ -413,7 +413,7 @@ test("dictated catalog lists add every requested service to the named existing r
   ], groups: [{ id: "chicago", label: "Región de Chicago", members: ["lake", "platform", "store"] },
     { id: "region", label: region, members: ["document"] }] };
   const respond = vi.fn(async (_request: BoardAssistInput) => ({ icon: null, nodes: [], edges: [] }));
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" initialDiagram={initialDiagram} />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" initialDiagram={initialDiagram} />);
   fireEvent.click(await screen.findByRole("switch", { name: "AI Assistant" }));
   const drawing = within(screen.getByRole("img", { name: "Whiteboard drawing" }));
   act(() => final("Agrega los servicios de OCI Functions y OCI Events en la región de Anschutz."));
@@ -435,7 +435,7 @@ test("a service-only transcript completes a paused add list but cannot start one
     return { listening: true, starting: false, start: vi.fn(), stop: vi.fn(), error: "" };
   });
   const respond = vi.fn(async () => ({ icon: null, nodes: [], edges: [] }));
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" />);
   fireEvent.click(await screen.findByRole("switch", { name: "AI Assistant" }));
   const drawing = screen.getByRole("img", { name: "Whiteboard drawing" });
   vi.useFakeTimers();
@@ -460,7 +460,7 @@ test("a cross-cloud voice plan resolves official names and keeps a service witho
     return { listening: true, starting: false, start: vi.fn(), stop: vi.fn(), error: "" };
   });
   const respond = vi.fn(async () => ({ icon: null, nodes: [], edges: [] }));
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" />);
   fireEvent.click(await screen.findByRole("switch", { name: "AI Assistant" }));
   const drawing = screen.getByRole("img", { name: "Whiteboard drawing" });
   const spark = "Managed Service for Apache Spark";
@@ -478,7 +478,7 @@ test("an explicit contextual icon edit uses an allowlisted result from OpenAI", 
   const respond = vi.fn(async () => ({ icon: "lucide:hard-drive", nodes: [], edges: [] }));
   const initialDiagram = { ...emptyDiagram, objects: [{ kind: "icon" as const, id: "legacy-cube",
     center: { x: 480, y: 270 }, icon: "lucide:box" as const, size: 28 }] };
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" initialDiagram={initialDiagram} />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" initialDiagram={initialDiagram} />);
   fireEvent.click(await screen.findByRole("switch", { name: "AI Assistant" }));
   const stage = screen.getByRole("group", { name: "Drawing surface" });
   fireEvent.keyDown(stage, { key: "ArrowRight" });
@@ -502,7 +502,7 @@ test("the editor respects the assistant switch and keeps local icon edits availa
   const respond = vi.fn(() => new Promise<BoardAssistResult>(resolve => { complete = resolve; }));
   const initialDiagram = { ...emptyDiagram, objects: [{ kind: "icon" as const, id: "legacy",
     center: { x: 480, y: 270 }, icon: "lucide:box" as const, size: 28 }] };
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" initialDiagram={initialDiagram} />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" initialDiagram={initialDiagram} />);
   const toggle = await screen.findByRole("switch", { name: "AI Assistant" });
   const stage = screen.getByRole("group", { name: "Drawing surface" });
   fireEvent.keyDown(stage, { key: "ArrowRight" });
@@ -630,7 +630,7 @@ test("a single service from the catalog is available to an immediate voice follo
   });
   const respond = vi.fn(async (_request: BoardAssistInput) => ({ icon: null,
     nodes: [{ label: "AWS Lambda", icon: null }], edges: [{ from: "Amazon SQS", to: "AWS Lambda" }] }));
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" />);
   fireEvent.click(await screen.findByRole("switch", { name: "AI Assistant" }));
   await act(async () => {
     final("Agrega Amazon SQS.");
@@ -653,7 +653,7 @@ test("the next dictation session can group the two objects created before Stop",
   const respond = vi.fn(async ({ context }: BoardAssistInput) => ({ icon: null, nodes: [], edges: [],
     groups: [{ label: "Región de Virginia", members: JSON.parse(context).memory.lastAdded }],
   }));
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" />);
   const toggle = await screen.findByRole("switch", { name: "AI Assistant" });
   const play = () => fireEvent.click(screen.getByRole("button", { name: "Start camera" }));
   play();
@@ -684,7 +684,7 @@ test("the next camera session grounds dictation in a manually reversed link and 
   const initialDiagram = { ...legacyServiceDiagram, objects: [{
     id: "retired", kind: "icon", center: toPixels({ x: .5, y: .8 }), size: 48, icon: "database", text: "Legacy DB",
   }] } satisfies typeof emptyDiagram;
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" initialDiagram={initialDiagram} />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" initialDiagram={initialDiagram} />);
   const toggle = await screen.findByRole("switch", { name: "AI Assistant" });
   const stage = screen.getByRole("group", { name: "Drawing surface" });
   fireEvent.click(screen.getByRole("button", { name: "Start camera" }));
@@ -806,7 +806,7 @@ test.each([true, false])("finalized voice commands add services while the eye ke
     return { listening: true, starting: false, start: vi.fn(), stop: vi.fn(), error: "" };
   });
   const respond = vi.fn(async () => ({ icon: null, nodes: [], edges: [] }));
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" />);
   const toggle = await screen.findByRole("switch", { name: "AI Assistant" });
   fireEvent.click(screen.getByRole("button", { name: "Start camera" }));
   if (enabled) fireEvent.click(toggle);
@@ -840,7 +840,7 @@ test("captions expire after silence and the assistant switch clears and resumes 
     caption = showCaption;
     return { listening: true, starting: false, start, stop, error: "" };
   });
-  render(<App send={assistantFixture(vi.fn())} demo startTab="whiteboard" />);
+  render(<App send={assistantFixture(vi.fn())} startTab="whiteboard" />);
   const toggle = await screen.findByRole("switch", { name: "AI Assistant" });
   fireEvent.click(screen.getByRole("button", { name: "Start camera" }));
   expect(caption).toBeUndefined();
@@ -884,7 +884,7 @@ test("a valid empty plan reports that the diagram did not change", async () => {
     return { listening: true, starting: false, start: vi.fn(), stop: vi.fn(), error: "" };
   });
   const respond = vi.fn(async () => ({ icon: null, nodes: [], edges: [] }));
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" />);
   fireEvent.click(await screen.findByRole("switch", { name: "AI Assistant" }));
   act(() => onFinal("Dibuja el componente para analizar facturas."));
   const log = screen.getByRole("log", { name: "Board activity" });
@@ -902,7 +902,7 @@ test.each([true, false])("meeting speech recognizes services without inserting t
     return { listening: true, starting: false, start: vi.fn(), stop: vi.fn(), error: "" };
   });
   const respond = vi.fn(async () => ({ icon: null, nodes: [], edges: [] }));
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" />);
   const toggle = await screen.findByRole("switch", { name: "AI Assistant" });
   const stage = screen.getByRole("group", { name: "Drawing surface" });
   const drawing = within(stage).getByRole("img", { name: "Whiteboard drawing" });
@@ -951,7 +951,7 @@ test("the assistant starts off, sits under its title and ignores results after s
   });
   let complete!: (result: BoardAssistResult) => void;
   const respond = vi.fn((_request: BoardAssistInput) => new Promise<BoardAssistResult>(resolve => { complete = resolve; }));
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" />);
   const toggle = await screen.findByRole("switch", { name: "AI Assistant" });
   expect(toggle.getAttribute("aria-checked")).toBe("false");
   expect(toggle.previousElementSibling?.textContent).toBe("AI Assistant");
@@ -994,7 +994,7 @@ test.each([true, false])("voice inserts editable drawing tools without an AI req
     return { listening: false, starting: false, start: vi.fn(), stop: vi.fn(), error: "" };
   });
   const respond = vi.fn(async () => ({ icon: null, nodes: [], edges: [] }));
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" />);
   const toggle = await screen.findByRole("switch", { name: "AI Assistant" });
   if (enabled) fireEvent.click(toggle);
   const surface = screen.getByRole("group", { name: "Drawing surface" });
@@ -1024,7 +1024,7 @@ test.each([true, false])("voice inserts editable drawing tools without an AI req
 
 test("the canvas log confirms assistant changes even with the drawing hidden", async () => {
   const respond = vi.fn(async () => ({ icon: null, nodes: [], edges: [] }));
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" />);
   const toggle = await screen.findByRole("switch", { name: "AI Assistant" });
   const stage = within(screen.getByRole("group", { name: "Drawing surface" }));
   vi.useFakeTimers();
@@ -1054,7 +1054,7 @@ test("the canvas log reports diagram changes and expires after five seconds", as
     onFinal = callback;
     return { listening: false, starting: false, start: vi.fn(), stop: vi.fn(), error: "" };
   });
-  render(<App send={demoSend()} demo startTab="whiteboard" />);
+  render(<App send={demoSend()} startTab="whiteboard" />);
   const stage = await screen.findByRole("group", { name: "Drawing surface" });
   const log = within(stage).getByRole("log", { name: "Board activity" });
   expect(within(screen.getByRole("contentinfo")).queryByRole("log")).toBeNull();
@@ -1167,7 +1167,7 @@ test("speaking starts icon loading at the reserved position and inserts only the
   });
   let finish!: (result: BoardAssistResult) => void;
   const respond = vi.fn((_request: BoardAssistInput) => new Promise<BoardAssistResult>(resolve => { finish = resolve; }));
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" />);
   fireEvent.click(await screen.findByRole("switch", { name: "AI Assistant" }));
   const stage = screen.getByRole("group", { name: "Drawing surface" });
   const loading = () => stage.querySelector('[data-ui="board-icon-loading"]');
@@ -1192,7 +1192,7 @@ test("speaking starts icon loading at the reserved position and inserts only the
 });
 
 test("objects can be selected on the canvas with the keyboard without a dropdown", async () => {
-  render(<App send={demoSend()} demo startTab="whiteboard" />);
+  render(<App send={demoSend()} startTab="whiteboard" />);
   const square = await screen.findByRole("button", { name: "Square" });
   fireEvent.click(square);
   const stage = screen.getByRole("group", { name: "Drawing surface" });
@@ -1215,7 +1215,7 @@ test("objects can be selected on the canvas with the keyboard without a dropdown
 });
 
 test("a rectangle grip follows the pointer independently per axis and keeps its opposite corner", async () => {
-  render(<App send={demoSend()} demo startTab="whiteboard" />);
+  render(<App send={demoSend()} startTab="whiteboard" />);
   fireEvent.click(await screen.findByRole("button", { name: "Rectangle" }));
   const stage = screen.getByRole("group", { name: "Drawing surface" });
   vi.spyOn(stage, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 960, 540));
@@ -1247,7 +1247,7 @@ test("dragging a region moves its services and connection together with one undo
     links: [{ id: "flow", from: "storage", to: "functions" }],
     groups: [{ id: "chicago", label: "Región de Chicago", members: ["storage", "functions"] }],
   } satisfies typeof emptyDiagram;
-  render(<App send={demoSend()} demo startTab="whiteboard" initialDiagram={initialDiagram} />);
+  render(<App send={demoSend()} startTab="whiteboard" initialDiagram={initialDiagram} />);
   const stage = await screen.findByRole("group", { name: "Drawing surface" });
   vi.spyOn(stage, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 960, 540));
   Object.assign(stage, { setPointerCapture: vi.fn() });
@@ -1270,7 +1270,7 @@ test("dragging a region moves its services and connection together with one undo
 });
 
 test.each([["Square", 94], ["Circle", 96]])("%s resizes smoothly when horizontal and vertical drag nearly cancel", async (tool, size) => {
-  render(<App send={demoSend()} demo startTab="whiteboard" />);
+  render(<App send={demoSend()} startTab="whiteboard" />);
   fireEvent.click(await screen.findByRole("button", { name: tool }));
   const stage = screen.getByRole("group", { name: "Drawing surface" });
   vi.spyOn(stage, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 960, 540));
@@ -1289,7 +1289,7 @@ test.each([["Square", 94], ["Circle", 96]])("%s resizes smoothly when horizontal
 });
 
 test("Icon and shape instructions use the yellow footer after the camera status", async () => {
-  render(<App send={demoSend()} demo startTab="whiteboard" />);
+  render(<App send={demoSend()} startTab="whiteboard" />);
   const tools = await screen.findByRole("complementary", { name: "Whiteboard controls" });
   const footer = screen.getByRole("contentinfo");
   const stage = screen.getByRole("group", { name: "Drawing surface" });
@@ -1313,7 +1313,7 @@ test("adding OAC by voice without a reservation uses the local icon and leaves e
   });
   const respond = vi.fn(async () => ({ icon: null, nodes: [], edges: [] }));
   const initialDiagram = legacyServiceDiagram;
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" initialDiagram={initialDiagram} />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" initialDiagram={initialDiagram} />);
   await screen.findByRole("switch", { name: "AI Assistant" });
   const stage = screen.getByRole("group", { name: "Drawing surface" });
   act(() => onFinal("Agregue un ícono de OAC."));
@@ -1325,7 +1325,7 @@ test("adding OAC by voice without a reservation uses the local icon and leaves e
 
 test("Delete removes a selected connection alone and a selected node with its incident connection", async () => {
   const initialDiagram = legacyServiceDiagram;
-  render(<App send={demoSend()} demo startTab="whiteboard" initialDiagram={initialDiagram} />);
+  render(<App send={demoSend()} startTab="whiteboard" initialDiagram={initialDiagram} />);
   const stage = await screen.findByRole("group", { name: "Drawing surface" });
   fireEvent.keyDown(stage, { key: "ArrowLeft" });
   expect(stage.querySelector('[data-kind="connection"][data-selected]')).toBeTruthy();
@@ -1344,7 +1344,7 @@ test("Delete removes a selected connection alone and a selected node with its in
 });
 
 test("the mouse eraser previews on hover and one undo restores a full sweep", async () => {
-  render(<App send={demoSend()} demo startTab="whiteboard" initialDiagram={boardExample("hybrid")} />);
+  render(<App send={demoSend()} startTab="whiteboard" initialDiagram={boardExample("hybrid")} />);
   const group = await screen.findByRole("group", { name: "Tools" });
   const eraser = within(group).getByRole("button", { name: "Eraser" });
   expect(within(group).getAllByRole("button")).toHaveLength(9);
@@ -1371,7 +1371,7 @@ test("the mouse eraser previews on hover and one undo restores a full sweep", as
 });
 
 test("clicking Draw twice releases the tool and still lets a pointer drag move an object", async () => {
-  render(<App send={demoSend()} demo startTab="whiteboard" initialDiagram={legacyServiceDiagram} />);
+  render(<App send={demoSend()} startTab="whiteboard" initialDiagram={legacyServiceDiagram} />);
   const draw = await screen.findByRole("button", { name: "Draw" });
   const stage = screen.getByRole("group", { name: "Drawing surface" });
   const undo = screen.getByRole("button", { name: "Undo" });
@@ -1406,7 +1406,7 @@ test("clicking Draw twice releases the tool and still lets a pointer drag move a
 });
 
 test("successive drags select and move each icon, with editing opened separately on the board", async () => {
-  render(<App send={demoSend()} demo startTab="whiteboard" initialDiagram={boardExample("hybrid")} />);
+  render(<App send={demoSend()} startTab="whiteboard" initialDiagram={boardExample("hybrid")} />);
   const stage = await screen.findByRole("group", { name: "Drawing surface" });
   vi.spyOn(stage, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 960, 540));
   Object.assign(stage, { setPointerCapture: vi.fn() });
@@ -1431,7 +1431,7 @@ test("successive drags select and move each icon, with editing opened separately
 });
 
 test("the Whiteboard palette colors new figures and is hidden on other tabs", async () => {
-  render(<App send={demoSend()} demo startTab="whiteboard" />);
+  render(<App send={demoSend()} startTab="whiteboard" />);
   const palette = within(screen.getByRole("group", { name: "Drawing color" }));
   expect(palette.getByRole("button", { name: "Cyan" }).getAttribute("aria-pressed")).toBe("true");
   const stage = await screen.findByRole("group", { name: "Drawing surface" });
@@ -1442,14 +1442,14 @@ test("the Whiteboard palette colors new figures and is hidden on other tabs", as
   fireEvent.keyDown(stage, { key: "Enter" });
   expect(stage.querySelector('[data-kind="square"]')?.getAttribute("color")).toBe("#22d9ff");
   expect(stage.querySelector('[data-kind="circle"]')?.getAttribute("color")).toBe("#ffffff");
-  fireEvent.click(screen.getByRole("link", { name: "Zoom" }));
+  fireEvent.click(screen.getByRole("link", { name: "Settings" }));
   expect(screen.queryByRole("group", { name: "Drawing color" })).toBeNull();
 });
 
 test("the service editor duplicates an icon with a tag and supports undo", async () => {
   const example = boardExample("oci")!;
   const original = example.objects.find(item => item.kind === "icon" && item.icon === "oci:object-storage")!;
-  render(<App send={demoSend()} demo startTab="whiteboard" initialDiagram={example} />);
+  render(<App send={demoSend()} startTab="whiteboard" initialDiagram={example} />);
   const stage = await screen.findByRole("group", { name: "Drawing surface" });
   const icon = stage.querySelector(`[data-board-object="${original.id}"] .board-object-hit`)!;
   fireEvent.doubleClick(icon);
@@ -1463,7 +1463,7 @@ test("the service editor duplicates an icon with a tag and supports undo", async
 });
 
 test("text opens an editor on the drawing surface and supports save, cancel and undo", async () => {
-  render(<App send={demoSend()} demo startTab="whiteboard" />);
+  render(<App send={demoSend()} startTab="whiteboard" />);
   const stage = await screen.findByRole("group", { name: "Drawing surface" });
   fireEvent.click(screen.getByRole("button", { name: "Text" }));
   fireEvent.keyDown(stage, { key: "Enter" });
@@ -1488,7 +1488,7 @@ test("text opens an editor on the drawing surface and supports save, cancel and 
 });
 
 test("diagram visibility controls the backdrop even without artwork", async () => {
-  render(<App send={demoSend()} demo startTab="whiteboard" />);
+  render(<App send={demoSend()} startTab="whiteboard" />);
   const stage = await screen.findByRole("group", { name: "Drawing surface" });
   const clear = screen.getByRole("button", { name: "Clear diagram" });
   expect(clear).toHaveProperty("disabled", true);
@@ -1537,7 +1537,7 @@ test("the active eraser cursor shares its hit radius and stays above diagram com
 });
 
 test("Whiteboard places the capture control first in Actions", async () => {
-  render(<App send={demoSend()} demo startTab="whiteboard" />);
+  render(<App send={demoSend()} startTab="whiteboard" />);
   const actions = await screen.findByRole("group", { name: "Actions" });
   expect(within(actions).getAllByRole("button").map(button => button.getAttribute("aria-label")))
     .toEqual(["Start camera", "Hide diagram", "Undo", "Clear diagram"]);
@@ -1565,7 +1565,7 @@ test("the Whiteboard deep link supports narration, hide/restore and tab changes"
     onFinal = callback;
     return { listening: false, starting: false, start, stop, error: "" };
   });
-  render(<App send={demoSend()} demo startTab={tabFromHash("#whiteboard")} />);
+  render(<App send={demoSend()} startTab={tabFromHash("#whiteboard")} />);
   const actions = await screen.findByRole("group", { name: "Actions" });
   expect(within(actions).getByRole("button", { name: "Undo" })).toHaveProperty("disabled", true);
   expect(screen.queryByRole("group", { name: "Service diagram" })).toBeNull();
@@ -1573,11 +1573,7 @@ test("the Whiteboard deep link supports narration, hide/restore and tab changes"
   expect(screen.queryByText(/Swipe your open right hand|Pinch thumb and index/)).toBeNull();
   expect(screen.getByText("Camera stopped")).toBeTruthy();
   expect(screen.queryByText("Audio stopped")).toBeNull();
-  fireEvent.click(screen.getByRole("link", { name: "Zoom" }));
-  const startZoom = screen.getByRole("button", { name: "Start Zoom" });
-  await waitFor(() => expect(startZoom).toHaveProperty("disabled", false));
-  fireEvent.click(startZoom);
-  await screen.findByRole("button", { name: "Stop Zoom audio" });
+  fireEvent.click(screen.getByRole("link", { name: "Settings" }));
   fireEvent.click(screen.getByRole("link", { name: "Whiteboard" }));
   act(() => onFinal("conecta AIDP con Object Storage"));
   const drawing = () => screen.getByRole("img", { name: "Whiteboard drawing" });
@@ -1593,8 +1589,8 @@ test("the Whiteboard deep link supports narration, hide/restore and tab changes"
   expect(screen.queryByText("Zoom audio running")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Show diagram" }));
   expect(screen.queryByRole("button", { name: "Present" })).toBeNull();
-  fireEvent.click(screen.getByRole("link", { name: "Zoom" }));
-  expect(screen.getByText("Zoom audio running")).toBeTruthy();
+  fireEvent.click(screen.getByRole("link", { name: "Settings" }));
+  expect(screen.getByRole("heading", { name: "Settings" })).toBeTruthy();
   fireEvent.click(screen.getByRole("link", { name: "Whiteboard" }));
   expect(within(drawing()).getByLabelText("Oracle Cloud Infrastructure Object Storage", { selector: "text" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Undo" }));
@@ -1609,7 +1605,7 @@ test("a camera failure appears in the footer and releases the microphone before 
   const getUserMedia = vi.fn((options: MediaStreamConstraints) => options.video ? camera : mic);
   vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
   vi.stubGlobal("MediaRecorder", { isTypeSupported: () => true });
-  render(<App send={assistantFixture(vi.fn())} demo startTab="whiteboard" />);
+  render(<App send={assistantFixture(vi.fn())} startTab="whiteboard" />);
   fireEvent.click(await screen.findByRole("button", { name: "Start camera" }));
   fireEvent.click(await screen.findByRole("switch", { name: "AI Assistant" }));
   await waitFor(() => expect(getUserMedia).toHaveBeenCalledWith({ video: false, audio: true }));
@@ -1627,7 +1623,7 @@ test("a camera failure appears in the footer and releases the microphone before 
   expect(stop).toHaveBeenCalledOnce();
 });
 
-test.each(["Stop camera", "Zoom"])("the assistant starts dictation only with the camera running, and %s releases late grants", async (action) => {
+test.each(["Stop camera", "Settings"])("the assistant starts dictation only with the camera running, and %s releases late grants", async (action) => {
   let grantCamera!: (stream: MediaStream) => void;
   let grantMic!: (stream: MediaStream) => void;
   const camera = new Promise<MediaStream>(resolve => { grantCamera = resolve; });
@@ -1636,7 +1632,7 @@ test.each(["Stop camera", "Zoom"])("the assistant starts dictation only with the
   vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
   vi.stubGlobal("MediaRecorder", { isTypeSupported: () => true });
   const respond = vi.fn(async () => ({ icon: null, nodes: [], edges: [] }));
-  render(<App send={assistantFixture(respond)} demo startTab="whiteboard" />);
+  render(<App send={assistantFixture(respond)} startTab="whiteboard" />);
 
   const drawing = await screen.findByRole("img", { name: "Whiteboard drawing" });
   const assistant = await screen.findByRole("switch", { name: "AI Assistant" });
@@ -1655,7 +1651,7 @@ test.each(["Stop camera", "Zoom"])("the assistant starts dictation only with the
     expect(getUserMedia).toHaveBeenCalledWith({ video: false, audio: true });
   });
   fireEvent.click(assistant);
-  fireEvent.click(screen.getByRole(action === "Zoom" ? "link" : "button", { name: action }));
+  fireEvent.click(screen.getByRole(action === "Settings" ? "link" : "button", { name: action }));
   const stopCamera = vi.fn();
   const stopMic = vi.fn();
   await act(async () => {
@@ -1665,7 +1661,7 @@ test.each(["Stop camera", "Zoom"])("the assistant starts dictation only with the
   expect(stopCamera).toHaveBeenCalledOnce();
   expect(stopMic).toHaveBeenCalledOnce();
 
-  if (action === "Zoom") fireEvent.click(screen.getByRole("link", { name: "Whiteboard" }));
+  if (action === "Settings") fireEvent.click(screen.getByRole("link", { name: "Whiteboard" }));
   expect(screen.getByRole("button", { name: "Start camera" })).toBeTruthy();
   expect(screen.getByRole("switch", { name: "AI Assistant" }).getAttribute("aria-checked")).toBe("false");
   fireEvent.click(screen.getByRole("button", { name: "Show diagram" }));

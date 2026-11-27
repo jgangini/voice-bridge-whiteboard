@@ -8,7 +8,7 @@ import type { BoardAssistResult } from "./src/bridge";
 import { previewKeyPath, type KeyRequest, type PreviewProjectRequest } from "./src/previewProjectKey";
 
 const host = "127.0.0.1:5183";
-const script = fileURLToPath(new URL("../../scripts/preview-project-key.ps1", import.meta.url));
+const script = fileURLToPath(new URL("../../scripts/preview-credential.ps1", import.meta.url));
 const requiredHeaders = { host, origin: "http://" + host, "sec-fetch-site": "same-origin",
   "x-voice-bridge": "preview", "content-type": "application/json" };
 const keyErrors: Record<number, string> = {
@@ -19,9 +19,10 @@ const keyErrors: Record<number, string> = {
 
 function runKeyAction(request: KeyRequest): Promise<string | null> {
   const { action } = request;
+  const vaultAction = { project_key: "label", save_project_key: "save", remove_project_key: "remove", board_speech_key: "temporary" }[action];
   const executable = join(process.env.SystemRoot ?? "C:/Windows", "System32/WindowsPowerShell/v1.0/powershell.exe");
   return new Promise((resolve, reject) => {
-    const child = execFile(executable, ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script, action],
+    const child = execFile(executable, ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script, vaultAction, "soniox"],
       { windowsHide: true, timeout: 20_000, maxBuffer: 8192 }, (error, stdout) => {
         if (error) return reject(new Error(keyErrors[Number(error.code)]
           ?? "Could not access the project key. Check your Windows account permissions."));

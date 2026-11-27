@@ -7,7 +7,7 @@ import { defaultBoardAssistModel, defaultBoardReasoningEffort, isBoardAssistMode
 import type { BoardAssistInput, BoardAssistResult } from "./src/bridge";
 import type { OpenAiRequest } from "./src/previewProjectKey";
 
-const script = fileURLToPath(new URL("../../scripts/preview-openai-key.ps1", import.meta.url));
+const script = fileURLToPath(new URL("../../scripts/preview-credential.ps1", import.meta.url));
 const endpoint = "https://api.openai.com/v1/responses";
 const maxResponseBytes = 96 * 1024;
 const keyPattern = /^sk-[A-Za-z0-9_-]{12,4093}$/;

@@ -1,4 +1,4 @@
-use crate::{board_models, openai_key};
+use crate::{board_models, credential::Key};
 use reqwest::{Client, RequestBuilder, Response};
 use serde::{Deserialize, Deserializer, Serialize, de::IgnoredAny};
 use serde_json::{Value, json};
@@ -316,7 +316,7 @@ pub(super) async fn help(
     }
     let selection = board_models::resolve(model, effort)?;
     let icons = icon_candidates(shortlist)?;
-    let key = openai_key::read()?;
+    let key = Key::OpenAi.read()?;
     let response = board_request(&key, selection, mode, text, context, &icons)?
         .send()
         .await

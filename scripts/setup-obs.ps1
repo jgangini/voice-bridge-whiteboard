@@ -39,3 +39,5 @@ function Initialize-BridgeObsCamera {
         throw 'OBS Studio completed but Windows did not register OBS Virtual Camera. See https://obsproject.com/kb/virtual-camera-troubleshooting'
     }
 }
+
+if ($MyInvocation.InvocationName -ne '.') { Initialize-BridgeObsCamera }

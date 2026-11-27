@@ -7,7 +7,7 @@ Crea un flujo de Object Storage a Events y Functions y muéstralo en Zoom sobre 
 1. Abre [Whiteboard](http://127.0.0.1:5183/#whiteboard). Pulsa **Start camera** y permite que el navegador use la cámara. Si otra aplicación ya la está usando, deja de usar la cámara física en esa aplicación y vuelve a iniciar la captura en Whiteboard.
 2. Pulsa **Show diagram** para mostrar el dibujo sobre el vídeo. Usa **Draw** y arrastra en el lienzo para confirmar que el dibujo se ve. **Undo** revierte el último cambio.
 3. Para probar voz, abre **Settings** y guarda una clave de proyecto de Soniox con permiso de transcripción en tiempo real y emisión de claves temporales. Guarda también una clave del proyecto de OpenAI y selecciona un modelo disponible para ese proyecto.
-4. Usa un navegador que permita grabar en WebM/Opus, como Chrome. Vuelve a Whiteboard, inicia la cámara si se detuvo y activa **AI Assistant**. Concede acceso al micrófono y comprueba que el pie muestre **Listening**. La pizarra usa el micrófono predeterminado del navegador o de Windows. **Zoom Microphone** configura el puente de audio por separado.
+4. Usa un navegador que permita grabar en WebM/Opus, como Chrome. Vuelve a Whiteboard, inicia la cámara si se detuvo y activa **AI Assistant**. Concede acceso al micrófono y comprueba que el pie muestre **Listening**. La pizarra usa el micrófono predeterminado del navegador o de Windows. Ajusta **Dictation language** en Settings para el idioma que vas a hablar.
 
 ## Dibujar el flujo
 

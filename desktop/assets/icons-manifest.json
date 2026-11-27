@@ -2,32 +2,6 @@
   "version": 2,
   "icons": [
     {
-      "file": "lucide-refresh-ccw.svg",
-      "label": "refresh-ccw",
-      "category": "",
-      "aliases": [],
-      "status": "pinned",
-      "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1ef60af944de207e0d5176905a0759ba12e6ee8d/icons/refresh-ccw.svg",
-      "archive_member": "icons/refresh-ccw.svg",
-      "archive_sha256": null,
-      "sha256": "27993ac087eb1fe848a6ebb8dfaa6ce929820b2b9693830470e4d567953cdcef",
-      "preparation": {
-        "profile": "standard",
-        "removed": [],
-        "metadata_removed": 0,
-        "rights_notices": [],
-        "styles_inlined": 0,
-        "viewbox_from_dimensions": false,
-        "contrast": "review-on-both",
-        "source_sha256": "e855fbce0f96339d57428a1931ee958efc71d8677d2c04f468477c7868d423dd"
-      },
-      "library": "lucide",
-      "name": "refresh-ccw",
-      "theme": "default",
-      "bundled_sha256": "45fd137b1ffa80d72b1a95138ae0e72ebf34d1fa00d8d8ad06dfc82877d33d42",
-      "color": "#ffffff"
-    },
-    {
       "file": "lucide-pencil.svg",
       "label": "pencil",
       "category": "",
@@ -54,32 +28,6 @@
       "color": "#ffffff"
     },
     {
-      "file": "lucide-mic.svg",
-      "label": "mic",
-      "category": "",
-      "aliases": [],
-      "status": "pinned",
-      "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1ef60af944de207e0d5176905a0759ba12e6ee8d/icons/mic.svg",
-      "archive_member": "icons/mic.svg",
-      "archive_sha256": null,
-      "sha256": "843e647105187a7077fb083f927f05f95599f3195e7359bddb382eb32646dfe6",
-      "preparation": {
-        "profile": "standard",
-        "removed": [],
-        "metadata_removed": 0,
-        "rights_notices": [],
-        "styles_inlined": 0,
-        "viewbox_from_dimensions": false,
-        "contrast": "review-on-both",
-        "source_sha256": "9b940cd735d1ffa270ba670c4e677d9a09400f3fa81d6b3f405b12a3b67a59a8"
-      },
-      "library": "lucide",
-      "name": "mic",
-      "theme": "default",
-      "bundled_sha256": "22ec62328251331854c3aaaf9ac3379cedf03d134b4c97561de1eb375dcc56d9",
-      "color": "#ffffff"
-    },
-    {
       "file": "lucide-play.svg",
       "label": "play",
       "category": "",
@@ -103,32 +51,6 @@
       "name": "play",
       "theme": "default",
       "bundled_sha256": "e89efeb95d1cfd6b0ad930b71aaf35f20bf576a87fcc34a3217f040979310896",
-      "color": "#ffffff"
-    },
-    {
-      "file": "lucide-upload.svg",
-      "label": "upload",
-      "category": "",
-      "aliases": [],
-      "status": "pinned",
-      "source": "https://raw.githubusercontent.com/lucide-icons/lucide/1ef60af944de207e0d5176905a0759ba12e6ee8d/icons/upload.svg",
-      "archive_member": "icons/upload.svg",
-      "archive_sha256": null,
-      "sha256": "d2c49db64221279714b0071e49d7358e1c8b2bf06ed3b14805b66ff55b42d9e1",
-      "preparation": {
-        "profile": "standard",
-        "removed": [],
-        "metadata_removed": 0,
-        "rights_notices": [],
-        "styles_inlined": 0,
-        "viewbox_from_dimensions": false,
-        "contrast": "review-on-both",
-        "source_sha256": "42816ee1fa0e9d3b82272a97615c1e562b0e9de64780ebf21963bc1db0ceffd1"
-      },
-      "library": "lucide",
-      "name": "upload",
-      "theme": "default",
-      "bundled_sha256": "5d989476ea7b4be6e244afff42ac3b405113a52e617a0efdd4f19ca3f78bd2c2",
       "color": "#ffffff"
     },
     {

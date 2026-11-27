@@ -1,8 +1,6 @@
 import { languageOptions } from "./bridge";
-import refresh from "../../assets/lucide-refresh-ccw.svg?no-inline";
 
 export type Option = readonly [value: string, label: string];
-export const namedOptions = (names: string[]): Option[] => names.map((name) => [name, name]);
 
 export function Picker({ id, label, labelledBy, value, options, onChange, disabled, language = false }: {
   id: string;
@@ -27,18 +25,4 @@ export function Picker({ id, label, labelledBy, value, options, onChange, disabl
     <span>{label}</span>
     {select}
   </label>;
-}
-
-export function RefreshButton({ id, label, disabled, onClick }: {
-  id: string;
-  label: string;
-  disabled?: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button className="icon-button" data-ui={id} aria-label={label}
-      title={label} disabled={disabled} onClick={onClick}>
-      <img src={refresh} alt="" />
-    </button>
-  );
 }

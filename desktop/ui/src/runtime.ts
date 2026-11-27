@@ -1,12 +1,10 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import type { Reply, Request, Send, Settings } from "./bridge";
+import type { Reply, Request, Send } from "./bridge";
 import type { Diagram } from "./boardScene";
 import { isPreviewFixture } from "./previewProjectKey";
-import { rememberPreviewPreferences } from "./previewPreferences";
 
 const nativeSend: Send = async <R extends Request>(request: R, signal?: AbortSignal): Promise<Reply<R["action"]>> => {
   signal?.throwIfAborted();
-  if (request.action === "preview_voice_sample") return invoke("preview_voice_sample");
   if (request.action !== "assist_board" || !signal) return invoke("voice_bridge", { request });
   const cancel = { action: "cancel_board_assist", run_id: request.run_id } satisfies Request;
   const abort = () => { void invoke("voice_bridge", { request: cancel }).catch(() => {}); };
@@ -16,10 +14,10 @@ const nativeSend: Send = async <R extends Request>(request: R, signal?: AbortSig
 };
 
 export async function frontend(location: Pick<Location, "search" | "pathname">): Promise<{
-  send: Send; demo: boolean; initialDiagram?: Diagram; savedSettingsHref?: string;
-  rememberSettings?: (update: Partial<Settings>) => void;
+  send: Send; initialDiagram?: Diagram; savedSettingsHref?: string;
+  retainDraft?: boolean;
 }> {
-  if (isTauri()) return { send: nativeSend, demo: false };
+  if (isTauri()) return { send: nativeSend, retainDraft: true };
   if (import.meta.env.DEV && import.meta.env.MODE === "arko-ui") {
     const { demoSend } = await import("./bridge.demo");
     const query = new URLSearchParams(location.search);
@@ -31,8 +29,8 @@ export async function frontend(location: Pick<Location, "search" | "pathname">):
     if (initialDiagram) document.title = `Whiteboard · ${example?.toUpperCase()}`;
     query.delete("scenario");
     const savedSettingsHref = fixture ? `${location.pathname}${query.size ? `?${query}` : ""}#settings` : undefined;
-    return { send: demoSend(scenario, !fixture), demo: true, initialDiagram, savedSettingsHref,
-      rememberSettings: fixture ? undefined : rememberPreviewPreferences };
+    return { send: demoSend(scenario, !fixture), initialDiagram, savedSettingsHref,
+      retainDraft: !fixture && !initialDiagram };
   }
   throw new Error("Open this UI in the desktop app, or run the Arko UI development mode.");
 }

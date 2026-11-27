@@ -1,24 +1,17 @@
-use crate::board_runs::{BoardRuns, RunId};
-use crate::host::{Project, Selection};
-use crate::languages::Languages;
-use crate::model::{VoiceEntry, project_languages, to_value};
-use crate::session::{AudioWorker, Operation};
-use crate::voices::{self, Balance};
-use crate::zoom_setup::Setup;
-use crate::{billing_key, board_assist, board_models, openai_key};
-use serde::{Deserialize, Serialize};
+use crate::{
+    board_assist, board_models,
+    board_runs::{BoardRuns, RunId},
+    board_speech,
+    credential::Key,
+};
+use serde::Deserialize;
 use serde_json::Value;
-use std::sync::mpsc;
-use tauri::ipc::Response;
 use tauri::{AppHandle, Manager};
 
 #[derive(Deserialize)]
 #[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
 pub(super) enum Request {
     Settings,
-    Devices,
-    Voices,
-    Balance,
     BoardSpeechKey {},
     OpenaiKey {},
     ListBoardModels {},
@@ -45,124 +38,36 @@ pub(super) enum Request {
         value: String,
     },
     RemoveProjectKey {},
-    SaveBalanceKey {
-        value: String,
-    },
-    SaveVoice {
-        id: Option<String>,
-    },
-    SaveLanguages {
-        languages: Languages,
-    },
-    StartPreview {
-        selection: Selection,
-    },
-    StartZoom {
-        setup: Setup,
-    },
-    StopAudio,
-    AudioStatus,
-    ChooseAudio {},
-    StartRecording {
-        input: Option<String>,
-    },
-    FinishRecording,
-    CancelRecording,
-    CloneVoice {
-        name: String,
-    },
 }
 
-pub(super) struct Bridge {
-    project: Result<Project, String>,
-    audio: AudioWorker,
-    board_runs: BoardRuns,
+fn to_value(value: impl serde::Serialize) -> Result<Value, String> {
+    serde_json::to_value(value).map_err(|_| "Could not send the desktop response.".into())
 }
 
-impl Bridge {
-    pub(super) fn new(project: Result<Project, String>) -> Self {
-        Self {
-            audio: AudioWorker::new(project.clone()),
-            project,
-            board_runs: BoardRuns::default(),
+fn handle(request: Request) -> Result<Value, String> {
+    match request {
+        Request::Settings => Ok(serde_json::json!({ "projectKey": Key::Soniox.saved_label()? })),
+        Request::BoardSpeechKey {} => to_value(board_speech::temporary_key(&Key::Soniox.read()?)?),
+        Request::OpenaiKey {} => to_value(Key::OpenAi.saved_label()?),
+        Request::ListBoardModels {} => to_value(board_models::list()?),
+        Request::SaveOpenaiKey { value } => {
+            Key::OpenAi.store(&value)?;
+            Ok(Value::Bool(true))
         }
-    }
-
-    fn handle(&self, app: &AppHandle, request: Request) -> Result<Value, String> {
-        let project = self.project.as_ref().map_err(Clone::clone)?;
-        match request {
-            Request::Settings => to_value(settings(project)?),
-            Request::Devices => to_value(project.devices()?),
-            Request::Voices => {
-                let mut voices = voices::list(&project.read_key()?)?;
-                voices.sort_by_cached_key(|voice| voice.name.to_lowercase());
-                to_value(voices.into_iter().map(VoiceEntry::from).collect::<Vec<_>>())
-            }
-            Request::Balance => to_value(balance(&billing_key::read()?)?),
-            Request::BoardSpeechKey {} => {
-                let key = project.read_key().map_err(|_| {
-                    "Save a valid Soniox project key in Settings before starting board dictation."
-                })?;
-                to_value(crate::board_speech::temporary_key(&key)?)
-            }
-            Request::OpenaiKey {} => to_value(openai_key::saved_label()?),
-            Request::ListBoardModels {} => to_value(board_models::list()?),
-            Request::SaveOpenaiKey { value } => {
-                openai_key::store(&value)?;
-                Ok(Value::Bool(true))
-            }
-            Request::RemoveOpenaiKey {} => {
-                openai_key::remove()?;
-                Ok(Value::Bool(false))
-            }
-            Request::AssistBoard { .. } | Request::CancelBoardAssist { .. } => {
-                unreachable!("board requests use the async runtime")
-            }
-            Request::SaveProjectKey { value } => {
-                project.store_key(value.trim())?;
-                to_value(project_key_label(project)?)
-            }
-            Request::RemoveProjectKey {} => {
-                project.remove_key()?;
-                Ok(Value::Null)
-            }
-            Request::SaveBalanceKey { value } => {
-                let value = value.trim();
-                let updated = balance(value)?;
-                project.store_billing_key(value)?;
-                to_value(updated)
-            }
-            Request::SaveVoice { id } => {
-                project.store_voice(id.as_deref())?;
-                Ok(Value::Null)
-            }
-            Request::SaveLanguages { languages } => {
-                project.store_languages(&languages)?;
-                Ok(Value::Null)
-            }
-            Request::StartPreview { selection } => {
-                self.audio.request(Operation::StartPreview(selection))
-            }
-            Request::StartZoom { setup } => self.audio.request(Operation::StartZoom(setup)),
-            Request::StopAudio => self.audio.request(Operation::StopAudio),
-            Request::AudioStatus => self.audio.request(Operation::AudioStatus),
-            Request::ChooseAudio {} => {
-                let (send, receive) = mpsc::channel();
-                app.run_on_main_thread(move || {
-                    let _ = send.send(voices::pick_recording());
-                })
-                .map_err(|_| "Could not open the audio picker.")?;
-                match receive.recv().map_err(|_| "The audio picker closed.")?? {
-                    Some(path) => self.audio.request(Operation::ChooseAudio(path)),
-                    None => Ok(Value::Null),
-                }
-            }
-            Request::StartRecording { input } => {
-                self.audio.request(Operation::StartRecording(input))
-            }
-            Request::FinishRecording => self.audio.request(Operation::FinishRecording),
-            Request::CancelRecording => self.audio.request(Operation::CancelRecording),
-            Request::CloneVoice { name } => self.audio.clone_voice(project, &name),
+        Request::RemoveOpenaiKey {} => {
+            Key::OpenAi.remove()?;
+            Ok(Value::Bool(false))
+        }
+        Request::SaveProjectKey { value } => {
+            Key::Soniox.store(&value)?;
+            to_value(Key::Soniox.saved_label()?)
+        }
+        Request::RemoveProjectKey {} => {
+            Key::Soniox.remove()?;
+            Ok(Value::Null)
+        }
+        Request::AssistBoard { .. } | Request::CancelBoardAssist { .. } => {
+            unreachable!("async board request")
         }
     }
 }
@@ -179,10 +84,7 @@ pub(super) async fn voice_bridge(app: AppHandle, request: Request) -> Result<Val
             effort,
             icons,
         } => {
-            let bridge = app.state::<Bridge>();
-            bridge.project.as_ref().map_err(Clone::clone)?;
-            bridge
-                .board_runs
+            app.state::<BoardRuns>()
                 .run(run_id, async move {
                     to_value(
                         board_assist::help(
@@ -199,91 +101,13 @@ pub(super) async fn voice_bridge(app: AppHandle, request: Request) -> Result<Val
                 .await
         }
         Request::CancelBoardAssist { run_id } => {
-            app.state::<Bridge>().board_runs.cancel(run_id);
+            app.state::<BoardRuns>().cancel(run_id);
             Ok(Value::Null)
         }
-        request => tauri::async_runtime::spawn_blocking(move || {
-            app.state::<Bridge>().handle(&app, request)
-        })
-        .await
-        .map_err(|_| "A Voice Bridge task was interrupted.".to_owned())?,
+        request => tauri::async_runtime::spawn_blocking(move || handle(request))
+            .await
+            .map_err(|_| "A Voice Bridge task was interrupted.".to_owned())?,
     }
-}
-
-#[tauri::command]
-pub(super) async fn preview_voice_sample(app: AppHandle) -> Result<Response, String> {
-    tauri::async_runtime::spawn_blocking(move || {
-        app.state::<Bridge>()
-            .audio
-            .recorded_sample()
-            .map(Response::new)
-    })
-    .await
-    .map_err(|_| "The recorded sample could not be loaded.".to_owned())?
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct Settings {
-    project_key: Option<String>,
-    balance_key: bool,
-    outgoing_voice: Option<String>,
-    languages: Languages,
-    preview: Selection,
-    zoom: Setup,
-}
-
-fn settings(project: &Project) -> Result<Settings, String> {
-    let preview = project.saved_preview();
-    let installed = project.is_installed();
-    let zoom = Setup::load(installed)?.unwrap_or_else(|| {
-        let mut setup = Setup::default();
-        if installed && let Ok(devices) = project.devices() {
-            setup.outgoing = crate::zoom_setup::playback_cables(&devices)
-                .next()
-                .map(|cable| cable.name.clone())
-                .unwrap_or_default();
-            setup.choose_incoming(&devices);
-        }
-        setup
-    });
-    Ok(Settings {
-        project_key: project_key_label(project)?,
-        balance_key: billing_key::present(),
-        outgoing_voice: project.saved_voice()?,
-        languages: project_languages(project)?,
-        preview,
-        zoom,
-    })
-}
-
-fn project_key_label(project: &Project) -> Result<Option<String>, String> {
-    project
-        .saved_key_label()
-        .map_err(|_| "Could not read the masked project API key.".into())
-}
-
-#[derive(Serialize)]
-struct VoiceBalance {
-    available: f64,
-    used: f64,
-    invoiced: bool,
-    exhausted: bool,
-}
-
-fn balance(key: &str) -> Result<VoiceBalance, String> {
-    let Balance {
-        available,
-        used,
-        invoiced,
-        exhausted,
-    } = voices::balance(key)?;
-    Ok(VoiceBalance {
-        available,
-        used,
-        invoiced,
-        exhausted,
-    })
 }
 
 #[cfg(test)]
@@ -292,20 +116,17 @@ mod tests {
     use serde_json::json;
 
     #[test]
-    fn ipc_does_not_accept_paths_for_voice_samples() {
-        assert!(matches!(
-            serde_json::from_value::<Request>(json!({ "action": "choose_audio" })).unwrap(),
-            Request::ChooseAudio {}
-        ));
-        for action in ["choose_audio", "clone_voice"] {
-            assert!(
-                serde_json::from_value::<Request>(json!({
-                    "action": action, "name": "test", "path": "secret.txt"
-                }))
-                .is_err()
-            );
+    fn translator_operations_are_unavailable() {
+        for action in [
+            "devices",
+            "start_zoom",
+            "start_preview",
+            "choose_audio",
+            "clone_voice",
+            "read_key",
+        ] {
+            assert!(serde_json::from_value::<Request>(json!({ "action": action })).is_err());
         }
-        assert!(serde_json::from_value::<Request>(json!({ "action": "read_key" })).is_err());
     }
 
     #[test]

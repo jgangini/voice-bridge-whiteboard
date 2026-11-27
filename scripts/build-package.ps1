@@ -1,21 +1,9 @@
 [CmdletBinding()]
-param([string]$AudioHostProject = (Join-Path $PSScriptRoot '../../codex-zoom/apps/host-bridge'))
-
+param()
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
+$ui = Join-Path $root 'desktop/ui'
 $target = 'x86_64-pc-windows-msvc'
-$build = Join-Path $root 'target/package-build'
-$dist = Join-Path $root 'target/distribution'
-$stage = Join-Path $dist ('stage-' + [guid]::NewGuid().ToString('N'))
-$archive = Join-Path $dist 'SonioxVoiceBridge-Windows-x64.zip'
-
-function Build-BridgeComponent([string]$Manifest, [string]$BuildDirectory, [string]$Binary, [string]$Features) {
-    $buildArgs = @('build', '--manifest-path', $Manifest, '--locked', '--release', '--target-dir', $BuildDirectory)
-    if ($Features) { $buildArgs += @('--features', $Features) }
-    & cargo @buildArgs | Out-Host
-    if ($LASTEXITCODE) { throw "Failed to build $Binary." }
-    return (Join-Path $BuildDirectory "release/$Binary.exe")
-}
 
 function Copy-DependencyNotices([string[]]$Manifests, [string]$Destination) {
     [void][IO.Directory]::CreateDirectory($Destination)
@@ -69,55 +57,39 @@ function Copy-UiNotices([string]$Ui, [string]$Destination) {
     Copy-Item -LiteralPath (Join-Path $Ui 'public/board-icons/catalog/licenses') -Destination (Join-Path $Destination 'board-icons') -Recurse
 }
 
-$ui = Join-Path $root 'desktop/ui'
-$uiManifest = Join-Path $ui 'src-tauri/Cargo.toml'
-$manifests = @((Join-Path $root 'Cargo.toml'), (Join-Path $root 'desktop/Cargo.toml'), (Join-Path $AudioHostProject 'Cargo.toml'))
-$compiler = & rustc -vV
-if ($LASTEXITCODE -or "host: $target" -notin $compiler) {
-    throw 'Build this package with an x86_64-pc-windows-msvc Rust toolchain.'
-}
-foreach ($manifest in ($manifests + $uiManifest)) {
-    if (!(Test-Path -LiteralPath $manifest -PathType Leaf)) { throw "Cargo manifest not found: $manifest" }
-}
-
+$dist = Join-Path $root 'target/distribution'
+$notices = Join-Path $dist ('notices-' + [guid]::NewGuid().ToString('N'))
+$manifest = Join-Path $ui 'src-tauri/Cargo.toml'
+[void][IO.Directory]::CreateDirectory($notices)
 try {
-    $bin = Join-Path $stage 'bin'
-    $scripts = Join-Path $stage 'scripts'
-    [void][IO.Directory]::CreateDirectory($bin)
-    [void][IO.Directory]::CreateDirectory($scripts)
-    $components = @('soniox-bridge', 'soniox-desktop', 'zoom-host-bridge')
-    $directories = @((Join-Path $root 'target'), (Join-Path $build 'soniox-desktop'), (Join-Path $root 'target/package-host'))
-    for ($i = 0; $i -lt $components.Count; $i++) {
-        $binary = Build-BridgeComponent $manifests[$i] $directories[$i] $components[$i]
-        Copy-Item -LiteralPath $binary -Destination $bin
+    $compiler = & rustc -vV
+    if ($LASTEXITCODE -or "host: $target" -notin $compiler) {
+        throw 'Build this package with an x86_64-pc-windows-msvc Rust toolchain.'
     }
+    & cargo fetch --locked --manifest-path $manifest --target $target
+    if ($LASTEXITCODE) { throw 'Could not fetch the locked Rust dependencies.' }
+    Copy-DependencyNotices @($manifest) $notices
+    Copy-UiNotices $ui $notices
+    Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination (Join-Path $notices 'Whiteboard-LICENSE')
+    $resourceMap = @{}
+    $resourceMap[$notices] = 'licenses'
+    $configPath = Join-Path $dist ('whiteboard-bundle-' + [guid]::NewGuid().ToString('N') + '.json')
+    $config = @{ bundle = @{ resources = $resourceMap } } | ConvertTo-Json -Depth 4
+    [IO.File]::WriteAllText($configPath, $config, [Text.UTF8Encoding]::new($false))
     Push-Location $ui
     try {
-        & npm.cmd run build | Out-Host
-        if ($LASTEXITCODE) { throw 'Failed to build Whiteboard. Run npm ci in desktop/ui.' }
+        & npm.cmd run tauri -- build --bundles nsis --config $configPath -- --locked
+        if ($LASTEXITCODE) { throw 'Whiteboard installer build failed.' }
     } finally { Pop-Location }
-    $whiteboard = Build-BridgeComponent $uiManifest (Join-Path $build 'whiteboard') 'soniox-voice-bridge-ui' 'tauri/custom-protocol'
-    Copy-Item -LiteralPath $whiteboard -Destination $bin
-    foreach ($file in @('setup.cmd', 'setup.ps1', 'README.md', 'LICENSE', 'docs')) {
-        Copy-Item -LiteralPath (Join-Path $root $file) -Destination $stage -Recurse
-    }
-    foreach ($file in @('setup-cables.ps1', 'setup-obs.ps1', 'native-settings.ps1', 'set-key.ps1', 'start-audio.ps1')) {
-        Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination $scripts
-    }
-    $licenses = Join-Path $stage 'licenses'
-    Copy-DependencyNotices ($manifests + $uiManifest) $licenses
-    Copy-UiNotices $ui $licenses
-    $pending = Join-Path $dist ('bridge-' + [guid]::NewGuid().ToString('N') + '.zip')
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
-    [IO.Compression.ZipFile]::CreateFromDirectory($stage, $pending)
-    Move-Item -LiteralPath $pending -Destination $archive -Force
-    Get-Item -LiteralPath $archive
+    $targetDir = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $ui 'src-tauri/target' }
+    $version = (Get-Content -LiteralPath (Join-Path $ui 'src-tauri/tauri.conf.json') -Raw | ConvertFrom-Json).version
+    $installer = Join-Path $targetDir "release/bundle/nsis/Voice Bridge Whiteboard_$($version)_x64-setup.exe"
+    Copy-Item -LiteralPath $installer -Destination $dist -Force
+    Get-Item -LiteralPath (Join-Path $dist (Split-Path $installer -Leaf))
 } finally {
-    if ([IO.Directory]::Exists($stage)) {
-        $resolved = (Get-Item -LiteralPath $stage).FullName
-        if ((Split-Path $resolved -Parent) -eq (Get-Item -LiteralPath $dist).FullName) {
-            [IO.Directory]::Delete($resolved, $true)
-        }
+    if ($configPath) { [IO.File]::Delete($configPath) }
+    $resolved = (Resolve-Path -LiteralPath $notices).Path
+    if ((Split-Path $resolved -Parent) -eq (Resolve-Path -LiteralPath $dist).Path) {
+        Remove-Item -LiteralPath $resolved -Recurse -Force
     }
-    if ($pending) { [IO.File]::Delete($pending) }
 }

@@ -19,15 +19,13 @@ Las pruebas cubren la edición del lienzo, la colocación y el enrutado de servi
 
 Las pruebas automáticas usan entradas simuladas. Esta prueba manual requiere dispositivos, acceso a Soniox y OpenAI y una instalación funcional de OBS y Zoom.
 
-## Componentes de escritorio y audio
+## Escritorio e instalador
 
-En Windows x64, Tauri requiere el toolchain Rust MSVC, las herramientas de compilación de C++ de Visual Studio y WebView2. Desde `desktop/ui`, tras `npm ci`:
+En Windows x64, instala Rust MSVC, las herramientas C++ de Visual Studio, WebView2 y las dependencias de la interfaz. Desde la raíz:
 
 ```powershell
-npm run tauri -- dev
-npm run tauri -- build --no-bundle
+cargo test --locked --manifest-path desktop/ui/src-tauri/Cargo.toml
+./scripts/build-package.ps1
 ```
 
-El modo Tauri comparte las pantallas de Whiteboard. Las funciones de audio pueden mostrar un error de dispositivos sin `zoom-host-bridge.exe`. El [inicio rápido web](../README.md#inicio-rápido) permite usar la cámara y Voice Bridge Whiteboard sin ese ejecutable.
-
-Desde la raíz, ejecuta `cargo test --locked` para el motor de audio. Si tienes el host de audio desde su fuente autorizada, `./scripts/build-package.ps1 -AudioHostProject <directorio-con-Cargo.toml>` genera el ZIP completo. El host vive en un proyecto aparte y el clon público no puede generar ese ZIP por sí solo. El audio bidireccional usa cables virtuales configurados para ambas direcciones. Usa la pizarra y la cámara virtual como recorrido independiente cuando solo necesites presentar el diagrama.
+Abre el instalador NSIS generado en `target/distribution/`. Desde Inicio, abre **Voice Bridge Whiteboard**, dibuja una figura y comprueba que la configuración muestre las claves de dictado y del asistente. El host de audio, los cables virtuales y Docker pertenecen al recorrido del traductor.

@@ -1,7 +1,7 @@
-use crate::voices::{client, read_json};
 use reqwest::blocking::RequestBuilder;
 use serde::Deserialize;
 use serde_json::json;
+use std::io::Read;
 use std::time::Duration;
 
 const KEY_ENDPOINT: &str = "https://api.soniox.com/v1/auth/temporary-api-key";
@@ -12,7 +12,10 @@ struct TemporaryKey {
 }
 
 fn key_request(project_key: &str) -> Result<RequestBuilder, String> {
-    Ok(client()?
+    Ok(reqwest::blocking::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .map_err(|_| "Could not initialize the secure connection to Soniox.")?
         .post(KEY_ENDPOINT)
         .bearer_auth(project_key)
         .timeout(Duration::from_secs(15))
@@ -43,7 +46,16 @@ pub(super) fn temporary_key(project_key: &str) -> Result<String, String> {
         };
         return Err(format!("Soniox returned HTTP {status}. {message}"));
     }
-    let key: TemporaryKey = read_json(response)?;
+    let mut bytes = Vec::new();
+    response
+        .take(8193)
+        .read_to_end(&mut bytes)
+        .map_err(|_| "Could not read the Soniox response.")?;
+    if bytes.len() > 8192 {
+        return Err("Soniox sent an oversized response.".into());
+    }
+    let key: TemporaryKey =
+        serde_json::from_slice(&bytes).map_err(|_| "Soniox sent an invalid response.")?;
     if !key.api_key.starts_with("snx_temp_") || key.api_key == project_key {
         return Err("Soniox did not issue a temporary browser session key.".into());
     }
