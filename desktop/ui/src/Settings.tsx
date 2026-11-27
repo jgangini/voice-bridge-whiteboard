@@ -69,7 +69,7 @@ function useKeyRemoval(label: string, remove: () => Promise<void>) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function run() {
-    if (!window.confirm(`Remove the saved ${label} from Voice Bridge?`)) return;
+    if (!window.confirm(`Remove the saved ${label} from Voice Bridge Whiteboard?`)) return;
     setBusy(true);
     setError("");
     try { await remove(); }
@@ -99,8 +99,8 @@ function OpenAiSettings({ credential, visible, boardModel, send }: {
     missing: "No OpenAI API key saved", unavailable: "Could not check the saved OpenAI API key" }[status];
   useEffect(() => { if (!visible) setEditing(false); }, [visible]);
 
-  return <section className="settings-group" aria-labelledby="openai-settings-title">
-    <h2 id="openai-settings-title" className="label-heading">{openAiKeyTitle} for Whiteboard AI Assistant</h2>
+  return <section className="settings-group">
+    <h3 className="label-heading">{openAiKeyTitle}</h3>
     {editing ? <KeyEditor id="openai-key-editor" label={openAiKeyTitle} prefix="sk-" maxLength={4096}
       close={() => setEditing(false)} save={save} /> :
       <KeyStatusRow id="saved-openai-key" label={openAiKeyTitle} value={keyStatus} positive={configured}>
@@ -139,18 +139,31 @@ export function Settings({ send, settings, change, visible, openAi, savedSetting
     await send({ action: "remove_project_key" });
     change({ projectKey: null });
   });
-  return <section className="primary-pane" aria-labelledby="settings-title" data-ui="settings-screen">
-    <header className="panel-header">
-      <div>
-        <h1 id="settings-title">Settings</h1>
-        {savedSettingsHref && <p className="muted">Demo settings. <a href={savedSettingsHref}>Open saved settings</a></p>}
+  return <div className="frame frame--settings">
+    <section className="primary-pane" aria-labelledby="settings-title" data-ui="settings-screen">
+      <header className="panel-header">
+        <div>
+          <h1 id="settings-title">Settings</h1>
+          <p className="muted">Choose the language and Soniox project for voice commands.</p>
+          {savedSettingsHref && <p className="muted">Demo settings. <a href={savedSettingsHref}>Open saved settings</a></p>}
+        </div>
+      </header>
+      <div className="settings-fields" role="region" aria-label="Settings controls" tabIndex={0}>
+        <div className="settings-group">
+          <Picker id="dictation-language" label="Dictation language" language value={language} onChange={changeLanguage} />
+        </div>
+        <ProjectKeySettings value={settings.projectKey} editing={editing} setEditing={setEditing} removal={removal}
+          save={async value => change({ projectKey: await send({ action: "save_project_key", value }) })} />
       </div>
-    </header>
-    <div className="settings-fields" role="region" aria-label="Settings controls" tabIndex={0}>
-      <Picker id="dictation-language" label="Dictation language" language value={language} onChange={changeLanguage} />
-      <ProjectKeySettings value={settings.projectKey} editing={editing} setEditing={setEditing} removal={removal}
-        save={async value => change({ projectKey: await send({ action: "save_project_key", value }) })} />
+    </section>
+    <section className="secondary-pane" aria-labelledby="assistant-title">
+      <header className="panel-header">
+        <div>
+          <h2 id="assistant-title" className="panel-title">Whiteboard AI Assistant</h2>
+          <p className="muted">Choose the OpenAI model that turns voice commands into diagram edits.</p>
+        </div>
+      </header>
       <OpenAiSettings credential={openAi} visible={visible} boardModel={boardModel} send={send} />
-    </div>
-  </section>;
+    </section>
+  </div>;
 }

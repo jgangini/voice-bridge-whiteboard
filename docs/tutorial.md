@@ -6,8 +6,14 @@ Crea un flujo de Object Storage a Events y Functions y muéstralo en Zoom sobre 
 
 1. Desde Inicio, abre **Voice Bridge Whiteboard**. Si ejecutaste Vite, abre [Whiteboard en el navegador](http://127.0.0.1:5183/#whiteboard). Pulsa **Start camera** y permite que el navegador use la cámara. Si otra aplicación ya la está usando, deja de usar la cámara física en esa aplicación y vuelve a iniciar la captura en Whiteboard.
 2. Pulsa **Show diagram** para mostrar el dibujo sobre el vídeo. Usa **Draw** y arrastra en el lienzo para confirmar que el dibujo se ve. **Undo** revierte el último cambio.
-3. Para probar voz, abre **Settings** y guarda una clave de proyecto de Soniox con permiso de transcripción en tiempo real y emisión de claves temporales. Guarda también una clave del proyecto de OpenAI y selecciona un modelo disponible para ese proyecto.
+3. Para probar voz, abre **Settings** y comprueba que aparezcan enmascaradas las claves de proyecto de Soniox y OpenAI. Agrega la que falte. La de Soniox necesita permisos de transcripción en tiempo real y emisión de claves temporales. Selecciona un modelo disponible en tu proyecto de OpenAI.
 4. Usa un navegador que permita grabar en WebM/Opus, como Chrome. Vuelve a Whiteboard, inicia la cámara si se detuvo y activa **AI Assistant**. Concede acceso al micrófono y comprueba que el pie muestre **Listening**. La pizarra usa el micrófono predeterminado del navegador o de Windows. Ajusta **Dictation language** en Settings para el idioma que vas a hablar.
+
+## Migrar desde la aplicación combinada
+
+Con la misma cuenta de Windows, abre **Settings**. El escritorio y la vista previa local comparten el perfil de Whiteboard. Si falta una credencial, la aplicación intenta importar la clave de OpenAI protegida por Windows o la clave de **proyecto** de Soniox del perfil anterior. Una clave válida aparece enmascarada y queda protegida con DPAPI en el perfil de Whiteboard. Cambiarla o quitarla afecta solo a la pizarra. Una clave que quites permanece eliminada aunque siga presente en la aplicación anterior.
+
+Para una instalación nativa, se reconocen las ubicaciones antiguas bajo `%LOCALAPPDATA%\CodexVoiceBridge` y `%LOCALAPPDATA%\Programs\SonioxVoiceBridge`, incluido el proyecto Docker que registró el instalador anterior. Si guardaste Soniox en otra copia del proyecto, establece `SONIOX_BRIDGE_ROOT` en ese directorio local y abre Whiteboard desde esa sesión. La vista previa también puede recuperar la clave de Soniox de su propio checkout. Usa **Add API Key** si falta la clave, cambiaste de cuenta de Windows o el archivo original está dañado. Si recuperas el archivo original, vuelve a abrir la aplicación para reintentar la importación.
 
 ## Dibujar el flujo
 

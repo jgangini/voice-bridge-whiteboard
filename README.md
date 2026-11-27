@@ -40,7 +40,7 @@ npm run dev
 
 1. Abre [Whiteboard](http://127.0.0.1:5183/#whiteboard). Selecciona **Draw** o una figura y dibuja con el ratón. Puedes probar este recorrido sin claves, cámara ni micrófono.
 2. Para dibujar encima de la cámara, pulsa **Start camera**, concede permiso y pulsa **Show diagram**. Whiteboard usa la cámara que le asigna el navegador.
-3. Para dictar comandos, guarda tus propias claves de **Soniox** y **OpenAI** en **Settings** y activa **AI Assistant** en Whiteboard. Consulta el [tutorial de voz, OBS y Zoom](docs/tutorial.md).
+3. Para dictar comandos, abre **Settings**, agrega las claves de **Soniox** y **OpenAI** que falten y activa **AI Assistant** en Whiteboard. Consulta el [tutorial de voz, OBS y Zoom](docs/tutorial.md).
 4. Para presentar, comparte la ventana por Zoom o envíala a **OBS Virtual Camera**. La [guía de captura](docs/tutorial.md#presentar-en-zoom-con-obs) explica el encuadre y qué micrófono elegir.
 
 ## Instalación en Windows
@@ -49,7 +49,7 @@ Descarga el instalador x64 de la [página de versiones](https://github.com/jgang
 
 Para compilar el instalador usa Windows x64, Rust MSVC, las herramientas C++ de Visual Studio, Node.js y WebView2. Desde la raíz y después de instalar las dependencias de la interfaz con `npm ci` en `desktop/ui`, ejecuta `./scripts/build-package.ps1`. El instalador de usuario se genera en `target/distribution/`.
 
-Whiteboard guarda sus propias claves de Soniox y OpenAI con protección de Windows. Si venías de la aplicación combinada, vuelve a ingresarlas en **Settings** y elige **Dictation language**. El consumo de las API se factura en tus cuentas de los proveedores. Para traducir audio de la reunión instala [Voice Bridge](https://github.com/jgangini/voice-bridge).
+Si usabas la aplicación combinada con la misma cuenta de Windows, Whiteboard recupera las claves de proyecto de Soniox y OpenAI al abrir la configuración y guarda su propia copia protegida. **Settings** muestra cada clave enmascarada. Allí puedes elegir **Dictation language**, reemplazar una clave o agregar la que falte. El consumo de las API se factura en tus cuentas de los proveedores. [Migración de claves](docs/tutorial.md#migrar-desde-la-aplicación-combinada) · [Voice Bridge para traducir la reunión](https://github.com/jgangini/voice-bridge)
 ## Documentación
 
 - [Arquitectura](docs/architecture.md) para seguir las rutas de cámara, voz y vídeo.

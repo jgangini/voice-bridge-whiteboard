@@ -1,7 +1,12 @@
 /target/
 /samples/
-/.secrets/
-/.env
+.secrets/
+.env
+.env.*
+!.env.example
+*.dpapi
+soniox.key
+soniox-balance.key
 
 # Local tooling and publication evidence
 .sentrux/

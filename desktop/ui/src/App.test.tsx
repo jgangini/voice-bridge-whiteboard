@@ -41,7 +41,8 @@ test("Settings remembers the Whiteboard model and compatible effort beneath the 
     localStorage.setItem(storageKey, "retired-model");
     localStorage.setItem(effortKey, "retired-effort");
     const first = render(<App send={send} startTab="settings" />);
-    const section = screen.getByRole("region", { name: "OpenAI API Key for Whiteboard AI Assistant" });
+    const section = screen.getByRole("region", { name: "Whiteboard AI Assistant" });
+    expect(within(section).getByLabelText("OpenAI API Key")).toBeTruthy();
     const model = within(section).getByRole<HTMLSelectElement>("combobox", { name: "Whiteboard AI model" });
     const reasoning = within(section).getByRole<HTMLSelectElement>("combobox", { name: "Reasoning effort" });
     expect(model.value).toBe("gpt-5-mini");

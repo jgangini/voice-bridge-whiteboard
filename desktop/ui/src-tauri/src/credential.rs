@@ -6,6 +6,7 @@ use windows_sys::Win32::Foundation::LocalFree;
 use windows_sys::Win32::Security::Cryptography::{
     CRYPT_INTEGER_BLOB, CRYPTPROTECT_UI_FORBIDDEN, CryptProtectData, CryptUnprotectData,
 };
+mod legacy;
 
 #[derive(Clone, Copy)]
 pub(super) enum Key {
@@ -46,7 +47,7 @@ impl Key {
     }
 
     pub(super) fn saved_label(self) -> Result<Option<String>, String> {
-        self.saved_label_at(&self.location()?)
+        self.saved_label_at(&self.migrated_location()?)
     }
 
     fn saved_label_at(self, path: &Path) -> Result<Option<String>, String> {
@@ -63,28 +64,15 @@ impl Key {
         if value.len() > 4096 || !self.valid_key(key) {
             return Err("Enter a valid API key.".into());
         }
-        let encrypted = crypt(key.as_bytes(), true)?;
-        let result = (|| {
-            let directory = path.parent().expect("the credential has a host directory");
-            fs::create_dir_all(directory)?;
-            let mut temp = tempfile::NamedTempFile::new_in(directory)?;
-            temp.write_all(&encrypted)?;
-            temp.persist(path)?;
-            Ok::<_, std::io::Error>(())
-        })();
-        result.map_err(|_| WINDOWS_ERROR.into())
+        write_protected(path, &crypt(key.as_bytes(), true)?, false)
     }
 
     pub(super) fn remove(self) -> Result<(), String> {
-        match fs::remove_file(self.location()?) {
-            Ok(()) => Ok(()),
-            Err(error) if error.kind() == ErrorKind::NotFound => Ok(()),
-            Err(_) => Err(WINDOWS_ERROR.into()),
-        }
+        write_protected(&self.location()?, REMOVED, false)
     }
 
     pub(super) fn read(self) -> Result<String, String> {
-        self.read_at(&self.location()?)
+        self.read_at(&self.migrated_location()?)
     }
 
     fn read_at(self, path: &Path) -> Result<String, String> {
@@ -102,6 +90,9 @@ impl Key {
         file.take(MAX_PROTECTED_BYTES + 1)
             .read_to_end(&mut encrypted)
             .map_err(|_| WINDOWS_ERROR)?;
+        if encrypted == REMOVED {
+            return Ok(None);
+        }
         if encrypted.is_empty() || encrypted.len() as u64 > MAX_PROTECTED_BYTES {
             return Err(WINDOWS_ERROR.into());
         }
@@ -114,8 +105,30 @@ impl Key {
     }
 }
 
+// Removal and migration compete for the same path. A no-clobber import cannot resurrect a removed key.
+const REMOVED: &[u8] = b"whiteboard-key-removed-v1";
 const MAX_PROTECTED_BYTES: u64 = 16_384;
 const WINDOWS_ERROR: &str = "Could not access the Windows-protected API key.";
+
+fn write_protected(path: &Path, bytes: &[u8], import: bool) -> Result<(), String> {
+    let result = (|| {
+        let directory = path.parent().expect("the credential has a host directory");
+        fs::create_dir_all(directory)?;
+        let mut temp = tempfile::NamedTempFile::new_in(directory)?;
+        temp.write_all(bytes)?;
+        if import {
+            match temp.persist_noclobber(path) {
+                Ok(_) => {}
+                Err(e) if e.error.kind() == ErrorKind::AlreadyExists => {}
+                Err(e) => return Err(e.error),
+            }
+        } else {
+            temp.persist(path)?;
+        }
+        Ok::<_, std::io::Error>(())
+    })();
+    result.map_err(|_| WINDOWS_ERROR.into())
+}
 
 fn crypt(input: &[u8], encrypt: bool) -> Result<Vec<u8>, String> {
     let input = CRYPT_INTEGER_BLOB {
@@ -171,6 +184,10 @@ mod tests {
     use std::process::{Command, Output, Stdio};
 
     fn preview_vault(root: &Path, action: &str, key: Option<&str>) -> Output {
+        preview_provider(root, "openai", action, key)
+    }
+
+    fn preview_provider(root: &Path, provider: &str, action: &str, key: Option<&str>) -> Output {
         let script =
             Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../scripts/preview-credential.ps1");
         let mut child = Command::new("powershell.exe")
@@ -183,7 +200,9 @@ mod tests {
             ])
             .arg(script)
             .arg(action)
+            .arg(provider)
             .env("LOCALAPPDATA", root)
+            .env("SONIOX_BRIDGE_ROOT", root.join("project"))
             .stdin(if key.is_some() {
                 Stdio::piped()
             } else {
@@ -229,8 +248,150 @@ mod tests {
         assert_eq!(updated.stdout, b"sk-project-desktop");
         let removed = preview_vault(root.path(), "remove", None);
         assert!(removed.status.success());
-        assert!(removed.stdout.is_empty() && !path.exists());
+        assert!(removed.stdout.is_empty());
+        assert_eq!(fs::read(&path).unwrap(), REMOVED);
         assert_eq!(Key::OpenAi.saved_label_at(&path).unwrap(), None);
+    }
+
+    #[test]
+    fn preview_and_native_recover_both_keys_then_keep_edits_and_removal_independent() {
+        for preview_first in [false, true] {
+            let fixture = tempfile::tempdir().unwrap();
+            let local = fixture.path();
+            let old_openai = local.join("CodexVoiceBridge/openai.dpapi");
+            Key::OpenAi
+                .store_at(&old_openai, "sk-fictional-original")
+                .unwrap();
+            let old_soniox = local.join("CodexVoiceBridge/native-settings/soniox.key");
+            fs::create_dir_all(old_soniox.parent().unwrap()).unwrap();
+            fs::write(&old_soniox, "snx_proj_fictional").unwrap();
+            for (key, provider, original, replacement) in [
+                (
+                    Key::OpenAi,
+                    "openai",
+                    "sk-fictional-original",
+                    "sk-fictional-replacement",
+                ),
+                (
+                    Key::Soniox,
+                    "soniox",
+                    "snx_proj_fictional",
+                    "snx_proj_replacement",
+                ),
+            ] {
+                let path = local.join(key.filename());
+                if preview_first {
+                    let label = preview_provider(local, provider, "label", None);
+                    assert!(label.status.success());
+                    assert!(String::from_utf8(label.stdout).unwrap().ends_with("••••"));
+                } else {
+                    key.import_legacy(local, None).unwrap();
+                }
+                assert_eq!(key.read_at(&path).unwrap(), original);
+                assert!(
+                    !fs::read(&path)
+                        .unwrap()
+                        .windows(original.len())
+                        .any(|w| w == original.as_bytes())
+                );
+                key.store_at(&path, replacement).unwrap();
+                key.import_legacy(local, None).unwrap();
+                assert_eq!(key.read_at(&path).unwrap(), replacement);
+                assert!(
+                    preview_provider(local, provider, "remove", None)
+                        .status
+                        .success()
+                );
+                key.import_legacy(local, None).unwrap();
+                let label = preview_provider(local, provider, "label", None);
+                assert!(label.status.success() && label.stdout.is_empty());
+                assert!(key.read_optional_at(&path).unwrap().is_none());
+                key.store_at(&path, replacement).unwrap();
+                assert_eq!(key.read_at(&path).unwrap(), replacement);
+            }
+            assert_eq!(
+                fs::read_to_string(old_soniox).unwrap(),
+                "snx_proj_fictional"
+            );
+            assert_eq!(
+                Key::OpenAi.read_at(&old_openai).unwrap(),
+                "sk-fictional-original"
+            );
+        }
+    }
+
+    #[test]
+    fn unsupported_legacy_data_leaves_migration_retryable_and_org_keys_are_never_imported() {
+        let fixture = tempfile::tempdir().unwrap();
+        let local = fixture.path();
+        let old = local.join("CodexVoiceBridge");
+        fs::create_dir_all(old.join("native-settings")).unwrap();
+        fs::write(old.join("openai.dpapi"), b"invalid DPAPI blob").unwrap();
+        fs::write(old.join("native-settings/soniox.key"), b"snx_org_fixture").unwrap();
+        fs::write(old.join("soniox-balance.key"), b"snx_org_other_fixture").unwrap();
+        for (key, provider) in [(Key::OpenAi, "openai"), (Key::Soniox, "soniox")] {
+            key.import_legacy(local, None).unwrap();
+            let label = preview_provider(local, provider, "label", None);
+            assert!(label.status.success() && label.stdout.is_empty());
+            assert!(!local.join(key.filename()).exists());
+        }
+        let project = local.join("project");
+        fs::create_dir_all(project.join(".secrets")).unwrap();
+        fs::write(project.join(".secrets/soniox.key"), b"snx_proj_custom").unwrap();
+        Key::Soniox.import_legacy(local, Some(&project)).unwrap();
+        assert_eq!(
+            Key::Soniox
+                .read_at(&local.join(Key::Soniox.filename()))
+                .unwrap(),
+            "snx_proj_custom"
+        );
+        Key::OpenAi
+            .store_at(&old.join("openai.dpapi"), "sk-recoverable-fiction")
+            .unwrap();
+        assert!(preview_vault(local, "label", None).status.success());
+        assert_eq!(
+            Key::OpenAi
+                .read_at(&local.join(Key::OpenAi.filename()))
+                .unwrap(),
+            "sk-recoverable-fiction"
+        );
+    }
+
+    #[test]
+    fn both_hosts_recognize_the_previous_installer_docker_project() {
+        for preview_first in [false, true] {
+            let fixture = tempfile::tempdir().unwrap();
+            let local = fixture.path();
+            let installed = local.join("Programs/SonioxVoiceBridge");
+            let docker = local.join("docker-worktree");
+            fs::create_dir_all(&installed).unwrap();
+            fs::create_dir_all(docker.join(".secrets")).unwrap();
+            fs::write(
+                installed.join("DockerProject.txt"),
+                docker.to_str().unwrap(),
+            )
+            .unwrap();
+            fs::write(docker.join("compose.yaml"), "services: {}").unwrap();
+            fs::write(
+                docker.join(".secrets/soniox.key"),
+                "snx_proj_docker_fixture",
+            )
+            .unwrap();
+            if preview_first {
+                assert!(
+                    preview_provider(local, "soniox", "label", None)
+                        .status
+                        .success()
+                );
+            } else {
+                Key::Soniox.import_legacy(local, None).unwrap();
+            }
+            let path = local.join(Key::Soniox.filename());
+            assert_eq!(
+                Key::Soniox.read_at(&path).unwrap(),
+                "snx_proj_docker_fixture"
+            );
+        }
     }
 
     #[test]
