@@ -1,6 +1,6 @@
 import { applyAssistantPlan } from "./boardAssistantPlan";
 import type { BoardIcon } from "./boardIcons";
-import { emptyDiagram } from "./boardScene";
+import { emptyDiagram } from "./boardDocument";
 import type { BoardAssistResult } from "./bridge";
 
 type Example = {

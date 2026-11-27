@@ -1,9 +1,17 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import { previewProjectServer } from "./previewProjectServer";
+import { checkReleaseAssets } from "./releaseAssets";
 
 export default defineConfig({
-  plugins: [previewProjectServer()],
+  plugins: [
+    previewProjectServer(),
+    {
+      name: "whiteboard-release-assets",
+      apply: "build",
+      configResolved(config) { checkReleaseAssets(config.publicDir); },
+    },
+  ],
   esbuild: { jsx: "automatic" },
   envDir: false,
   server: {

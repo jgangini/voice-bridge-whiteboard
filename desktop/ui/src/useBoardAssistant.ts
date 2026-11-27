@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { BoardAssistInput, BoardAssistResult, Send } from "./bridge";
-import type { Diagram, Point } from "./boardScene";
-import { boardIconSuggestions, iconSearchCandidates, isBoardIcon, normalizeOciSpeech, type BoardIcon } from "./boardIcons";
+import type { Diagram, Point } from "./boardDocument";
+import { catalogVoiceService, boardIconSuggestions, iconSearchCandidates, isBoardIcon, normalizeOciSpeech, type BoardIcon } from "./boardIcons";
 import { assistantContext } from "./boardAssistantPlan";
 import { resolveBoardHandoff, resolveBoardRegionPlacement } from "./boardHandoff";
-import { boardServiceMentions, exactVoiceService, isDiagramDirective, localVoicePlan, namesCloudLocation, unfinishedFlow, unfinishedServiceList, voiceServiceContext } from "./boardVoiceServices";
+import { boardServiceMentions, isDiagramDirective, localVoicePlan, namesCloudLocation, unfinishedFlow, unfinishedServiceList, voiceServiceContext } from "./boardVoiceServices";
 import { useBoardDiagramQueue } from "./useBoardDiagramQueue";
 import type { BoardMemory } from "./boardMemory";
 import { canPlanBoardLocation, locationNotice } from "./boardRegions";
@@ -72,7 +72,7 @@ function verifiedGroups(plan: BoardAssistResult, text: string, diagram: Diagram)
   const groups = plan.groups?.filter(group => {
     const providerEvidence = group.members.flatMap(label => {
       const named = diagram.objects.find(item => item.kind === "icon" && item.text === label);
-      return exactVoiceService(label)?.id ?? (named?.kind === "icon" ? named.icon : []);
+      return catalogVoiceService(label)?.id ?? (named?.kind === "icon" ? named.icon : []);
     }).join(" ");
     return canPlanBoardLocation(group.label, text, diagram.groups ?? [], providerEvidence);
   });

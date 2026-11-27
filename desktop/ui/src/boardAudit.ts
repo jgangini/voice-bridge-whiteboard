@@ -1,5 +1,4 @@
-import { assistantContext } from "./boardAssistantPlan";
-import type { Diagram } from "./boardScene";
+import type { Diagram } from "./boardDocument";
 import type { BoardMemory } from "./boardMemory";
 
 export type BoardAuditEntry = { at: number; phrase: string; outcome: string; context: string };
@@ -61,9 +60,8 @@ export function saveBoardAudit(entries: BoardAuditEntry[]) {
   }
 }
 
-export function recordBoardTurn(entries: BoardAuditEntry[], at: number, phrase: string, outcome: string,
-  board: { diagram: Diagram; memory?: BoardMemory }) {
+export function recordBoardTurn(entries: BoardAuditEntry[], at: number, phrase: string, outcome: string, context: string) {
   return [...entries.slice(1 - limit), {
-    at, phrase: phrase.trim().slice(0, 600), outcome, context: assistantContext(board.diagram, board.memory),
+    at, phrase: phrase.trim().slice(0, 600), outcome, context,
   }];
 }

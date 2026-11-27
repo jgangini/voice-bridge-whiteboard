@@ -3,16 +3,12 @@ import { sketchArrow } from "./boardArrowSketch";
 import { fitOpenStroke } from "./boardStrokeFit";
 import { fitsMemberGroups, moveBoardGroup } from "./boardGroupLayout";
 import { applyObjectChanges, boardItems, hitsExtraObject, isGroupOutline, isIconItem, isShape, names } from "./boardObjects";
-import type { Arrow, BoardGroup, BoardLink, BoardObject, Card, ConnectionItem, ExtraObject, IdentifiedShape, ObjectChanges, ServiceItem } from "./boardObjects";
+import type { ConnectionItem, ObjectChanges, ServiceItem } from "./boardObjects";
+import { emptyDiagram, type Arrow, type BoardGroup, type BoardLink, type BoardObject, type Card, type Diagram, type ExtraObject, type IdentifiedShape, type StrokeColors } from "./boardDocument";
 import type { BoardColor } from "./boardColors";
 export type { Point } from "./boardGeometry";
-export type { Arrow, Card, Service } from "./boardObjects";
-export { names };
-type StrokeColors = (BoardColor | undefined)[];
-export type Diagram = { cards: Card[]; arrow: Arrow | null; ink: Point[][]; shapes: IdentifiedShape[]; sketchArrows: Point[][];
-  objects: ExtraObject[]; links?: BoardLink[]; groups?: BoardGroup[];
-  lastFreehand?: Point[]; inkColors?: StrokeColors; sketchArrowColors?: StrokeColors };
-export const emptyDiagram: Diagram = { cards: [], arrow: null, ink: [], shapes: [], sketchArrows: [], objects: [] };
+export type { Arrow, Card, Service } from "./boardDocument";
+export { emptyDiagram, names, type Diagram };
 
 export function addObject(diagram: Diagram, item: BoardObject): Diagram {
   return isShape(item) ? { ...diagram, shapes: [...diagram.shapes, item], lastFreehand: undefined }

@@ -1,5 +1,5 @@
 import { boardLabel, serviceItem } from "./boardObjects";
-import type { Diagram } from "./boardScene";
+import type { Diagram } from "./boardDocument";
 
 export type TurnReferences = { ids: string[]; edges?: { from: string; to: string }[] };
 type DirectedLink = { from: string; to: string };

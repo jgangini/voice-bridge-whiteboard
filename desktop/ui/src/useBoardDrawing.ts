@@ -2,13 +2,12 @@ import { useCallback, useLayoutEffect, useReducer, useRef, useState } from "reac
 import type { Dispatch, RefObject } from "react";
 import { addObject, addStroke, changeObject, connectIcons, emptyDiagram, eraseMarks, removeBoardContent, type Diagram, type Point } from "./boardScene";
 import { boardItems, boardLabel, createBoardObject, isGroupOutline, maxBoardText, objectVoiceChanges, spokenIconName, type BoardItem, type BoardLink, type BoardObject, type BoardTool, type ObjectChanges, type SpokenBoardInsertion } from "./boardObjects";
-import { boardIconProvider, defaultBoardIcon, iconInfo, spokenVoiceService, type BoardIcon } from "./boardIcons";
+import { catalogVoiceService, boardIconProvider, defaultBoardIcon, iconInfo, spokenVoiceService, type BoardIcon } from "./boardIcons";
 import type { BoardAssistResult } from "./bridge";
-import { applyAssistantPlan, placeBoardObject, planTurnReferences, unplacedBoardGroups } from "./boardAssistantPlan";
+import { applyAssistantPlan, assistantContext, placeBoardObject, planTurnReferences, unplacedBoardGroups } from "./boardAssistantPlan";
 import type { BoardColor } from "./boardColors";
 import { appendActivity, recordActivity, type BoardActivity } from "./boardActivity";
 import { rememberBoardChange, type BoardMemory } from "./boardMemory";
-import { exactVoiceService } from "./boardVoiceServices";
 import { loadBoardAudit, loadBoardDraft, recordBoardTurn, saveBoardAudit, saveBoardDraft, type BoardAuditEntry } from "./boardAudit";
 
 type Erase = { gesture: symbol; from: Point; to: Point };
@@ -44,7 +43,7 @@ function duplicateSpokenService(diagram: Diagram, inserted: BoardObject, utteran
   if (!utterance || inserted.kind !== "icon") return false;
   const service = spokenVoiceService(utterance, boardIconProvider(inserted.icon));
   return service && inserted.icon === service.icon && boardItems(diagram)
-    .some(item => exactVoiceService(boardLabel(item) ?? "")?.id === service.id);
+    .some(item => catalogVoiceService(boardLabel(item) ?? "")?.id === service.id);
 }
 
 function insertOnBoard(diagram: Diagram, { inserted, autoPlaceAt, utterance }: {
@@ -80,7 +79,8 @@ function reduceBoard(state: BoardState, { action, now }: { action: BoardAction; 
   const outcome = messages.join("\n") || (state.history === result.history ? "No diagram changes." : "Updated the diagram.");
   const snapshot = result.history.at(-1)!;
   const detail = movementDetails(action, snapshot.diagram);
-  return { ...result, audit: recordBoardTurn(state.audit, now, phrase, outcome + detail, snapshot) };
+  const context = assistantContext(snapshot.diagram, snapshot.memory);
+  return { ...result, audit: recordBoardTurn(state.audit, now, phrase, outcome + detail, context) };
 }
 
 function movementDetails(action: Edit, diagram: Diagram) {

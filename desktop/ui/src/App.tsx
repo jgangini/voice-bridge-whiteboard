@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState, type MouseEvent } from "react";
 import { defaults, maskOpenAiKey, type Send } from "./bridge";
 import { Settings, type OpenAiCredential } from "./Settings";
 import type { CameraStatus } from "./useBoardCapture";
-import type { Diagram } from "./boardScene";
+import type { Diagram } from "./boardDocument";
 import { boardColors, defaultBoardColor, type BoardColor } from "./boardColors";
 import { BoardFooterNotice } from "./BoardFooterNotice";
 import { useBoardModel } from "./useBoardModel";

@@ -1,4 +1,4 @@
-import type { Diagram, Point } from "./boardScene";
+import type { Diagram, Point } from "./boardDocument";
 import { changeObject, names } from "./boardScene";
 import { arrowHead, arrowStrokeWidth, boardLabelFontSize, defaultIconSize, boardWidth as width, boardHeight as height, serviceMetrics, eraserRadius, toPixels as pixels } from "./boardGeometry";
 import { memo, useId, useMemo, useState } from "react";

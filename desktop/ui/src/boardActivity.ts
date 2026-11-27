@@ -1,6 +1,6 @@
 import { boardItems, isGroupOutline, isIconItem, type BoardItem } from "./boardObjects";
 import { defaultBoardIcon, iconInfo } from "./boardIcons";
-import type { Diagram } from "./boardScene";
+import type { Diagram } from "./boardDocument";
 
 export type BoardActivity = { id: number; text: string; expiresAt: number; delay: number; showWhenHidden?: boolean };
 

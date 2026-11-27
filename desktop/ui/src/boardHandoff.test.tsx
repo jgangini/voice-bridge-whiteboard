@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { resolveBoardHandoff } from "./boardHandoff";
-import { emptyDiagram } from "./boardScene";
+import { emptyDiagram } from "./boardDocument";
 import { localVoicePlan } from "./boardVoiceServices";
 import { applyAssistantPlan } from "./boardAssistantPlan";
 

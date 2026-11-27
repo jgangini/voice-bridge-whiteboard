@@ -3,7 +3,7 @@ import { act, renderHook } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { applyObjectChanges, boardItems, type BoardItem, createBoardObject, itemSize, lineEndpoints, objectVoiceChanges } from "./boardObjects";
 import { addObject, addStroke, changeObject, connectIcons, emptyDiagram, eraseMarks } from "./boardScene";
-import type { Diagram } from "./boardScene";
+import type { Diagram } from "./boardDocument";
 import { boardHeight, boardWidth, type Point } from "./boardGeometry";
 import { useBoardDrawing } from "./useBoardDrawing";
 

@@ -1,6 +1,6 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { Reply, Request, Send } from "./bridge";
-import type { Diagram } from "./boardScene";
+import type { Diagram } from "./boardDocument";
 import { isPreviewFixture } from "./previewProjectKey";
 
 const nativeSend: Send = async <R extends Request>(request: R, signal?: AbortSignal): Promise<Reply<R["action"]>> => {

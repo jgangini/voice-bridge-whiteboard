@@ -1,8 +1,8 @@
-import { boardIconProvider, iconInfo } from "./boardIcons";
+import { catalogVoiceService, boardIconProvider, iconInfo } from "./boardIcons";
 import type { BoardMemory } from "./boardMemory";
 import { serviceItem } from "./boardObjects";
-import type { Diagram } from "./boardScene";
-import { boardServiceMentions, exactVoiceService } from "./boardVoiceServices";
+import type { Diagram } from "./boardDocument";
+import { boardServiceMentions } from "./boardVoiceServices";
 import { boardLocationKind, spokenBoardRegion } from "./boardRegions";
 import type { BoardAssistResult } from "./bridge";
 
@@ -28,11 +28,11 @@ function candidates(ref: string, items: Service[]) {
   const name = withoutArticle(ref);
   const named = items.filter(item => item.text?.toLowerCase() === name);
   if (named.length) return named;
-  const catalog = exactVoiceService(name);
+  const catalog = catalogVoiceService(name);
   const documented = items.filter(item => {
     const provider = boardIconProvider(item.icon);
-    const service = catalog ?? (provider && exactVoiceService(name, provider));
-    return service && (exactVoiceService(item.text ?? "", provider)?.id === service.id ||
+    const service = catalog ?? (provider && catalogVoiceService(name, provider));
+    return service && (catalogVoiceService(item.text ?? "", provider)?.id === service.id ||
       (!service.icon.startsWith("lucide:") && item.icon === service.icon));
   });
   if (catalog || documented.length) return documented;
@@ -61,7 +61,7 @@ function handoffSource(sources: Service[], items: Service[], memory?: BoardMemor
 }
 
 function planHandoff(noun: string, destination: string, items: Service[], memory?: BoardMemory): BoardAssistResult | undefined {
-  const target = exactVoiceService(destination);
+  const target = catalogVoiceService(destination);
   if (!target) return;
   const from = handoffSource(candidates(noun, items), items, memory);
   const targets = candidates(destination, items);
@@ -89,7 +89,7 @@ export function resolveBoardHandoff(text: string, diagram: Diagram, memory?: Boa
   if (/[¿?]/u.test(text)) return;
   const statement = text.trim().replace(/[.,;:!]+$/u, "").trimEnd();
   const named = /\b(?:habr[aá]|va a haber|there will be)\s+(?:un|a)\s+(?:servicio|service)\s*[.,;]?\s+(?:llamad[oa]|named|called)\s+([^.,;]+?)(?:[, ]+que)?$/iu.exec(statement);
-  const service = named && exactVoiceService(named[1]);
+  const service = named && catalogVoiceService(named[1]);
   if (service) return { icon: null, nodes: [{ label: service.name, icon: service.icon }], edges: [] };
   const transfer = handoff.exec(statement);
   if (transfer) return planHandoff(transfer[1], transfer[2], services(diagram), memory);
@@ -100,20 +100,20 @@ export function resolveBoardHandoff(text: string, diagram: Diagram, memory?: Boa
 
 function completeEventFlow(text: string, items: Service[], memory?: BoardMemory): BoardAssistResult | undefined {
   const recent = memory?.turns?.at(-1);
-  const events = exactVoiceService("OCI Events")!;
+  const events = catalogVoiceService("OCI Events")!;
   const eventNodes = candidates(events.name, items);
   const event = uniqueLabel(eventNodes, items);
   if (!event) return;
   const additional = /\b(?:otr[oa]|another)\s+([^.!?;]+?)\s+(?:para|for)\s+([\p{L}][\p{L}\s-]*)$/iu.exec(text);
   if (additional) {
-    const storage = exactVoiceService(additional[1], events.provider);
+    const storage = catalogVoiceService(additional[1], events.provider);
     if (storage?.id !== "oci:object-storage" || !recent?.ids.includes(eventNodes[0].id)) return;
     const label = `OCI Object Storage ${/\bfor\b/i.test(additional[0]) ? "for" : "para"} ${additional[2].replace(/^(?:los|las|the)\s+/i, "")}`;
     return { icon: null, nodes: [{ label, icon: storage.icon }], edges: [{ from: label, to: event }] };
   }
   const omitted = /^(?:falt[oó]\s+(?:agregar|a[ñn]adir)|we forgot to add)\s+(.+)$/iu.exec(text);
   if (!omitted) return;
-  const service = exactVoiceService(omitted[1], events.provider);
+  const service = catalogVoiceService(omitted[1], events.provider);
   if (service?.id !== "oci:functions" || !recent?.edges?.some(edge => edge.to === eventNodes[0].id)) return;
   const matches = candidates(service.name, items);
   const to = matches.length ? uniqueLabel(matches, items) : service.name;

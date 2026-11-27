@@ -4,14 +4,12 @@ import { boardLocationKind, findBoardLocation, findSpokenBoardLocation, location
 import type { BoardAssistResult } from "./bridge";
 import type { BoardMemory } from "./boardMemory";
 import { isIconItem, serviceItem, type BoardItem } from "./boardObjects";
-import type { Diagram } from "./boardScene";
+import type { Diagram } from "./boardDocument";
 import { instanceLabel, readServiceInstance } from "./boardServiceInstances";
-
-export const exactVoiceService = catalogVoiceService;
 
 function unanimousProvider(items: readonly BoardItem[]) {
   const providers = new Set(items.flatMap(item => isIconItem(item)
-    ? boardIconProvider(item.icon) ?? exactVoiceService(item.text ?? "")?.provider ?? [] : []));
+    ? boardIconProvider(item.icon) ?? catalogVoiceService(item.text ?? "")?.provider ?? [] : []));
   if (providers.size === 1) return [...providers][0];
 }
 
@@ -24,7 +22,7 @@ export function voiceServiceContext(diagram: Diagram, memory?: BoardMemory, sele
 
 export function boardServiceMentions(text: string, includeScoped = false) {
   const words = [...text.matchAll(/[\p{L}\p{M}\p{N}]+/gu)];
-  const matches: (NonNullable<ReturnType<typeof exactVoiceService>> & { start: number; end: number })[] = [];
+  const matches: (NonNullable<ReturnType<typeof catalogVoiceService>> & { start: number; end: number })[] = [];
   for (let index = 0; index < words.length; index++) {
     const start = words[index].index;
     // Match names across spaces and acronym punctuation, stopping at clause boundaries.
@@ -38,7 +36,7 @@ export function boardServiceMentions(text: string, includeScoped = false) {
     for (; last >= index; last--) {
       const end = words[last].index + words[last][0].length;
       const name = text.slice(start, end);
-      const service = exactVoiceService(name, undefined, includeScoped);
+      const service = catalogVoiceService(name, undefined, includeScoped);
       if (!service) continue;
       matches.push({ ...service, start, end: text[end] === ")" && name.includes("(") ? end + 1 : end });
       index = last;
@@ -82,7 +80,7 @@ export function unfinishedServiceList(text: string) {
 }
 
 export function isServiceMentionOnly(text: string) {
-  if (exactVoiceService(text)) return true;
+  if (catalogVoiceService(text)) return true;
   if (text.trim().replace(/[.!]+$/, "").split(separator).every(name => isCloudServiceName(name))) return true;
   const mentions = boardServiceMentions(text, true);
   if (!mentions.length) return false;
@@ -104,7 +102,7 @@ function spokenBoundary(place: string, groups: readonly { label: string }[], spa
 
 function resolveServices(names: string[], context?: CloudProvider, stripListPrefix = false) {
   const candidates = names.map(name => stripListPrefix ? name.replace(listPrefix, "") : name);
-  const direct = names.map((name, index) => exactVoiceService(name) ?? exactVoiceService(candidates[index]));
+  const direct = names.map((name, index) => catalogVoiceService(name) ?? catalogVoiceService(candidates[index]));
   const providers = new Set(candidates.flatMap((name, index) =>
     cloudServiceQualifier(normalizeServiceName(normalizeOciSpeech(name)))?.provider ?? direct[index]?.provider ?? []));
   const provider = providers.size === 1 ? [...providers][0] : providers.size === 0 ? context : undefined;

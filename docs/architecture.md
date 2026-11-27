@@ -19,6 +19,8 @@ Sigue la ruta verde para el vídeo. Las otras flechas muestran el dictado, la pl
 
 ## Datos y estado
 
+El historial, la memoria y el lienzo comparten el [formato del diagrama](../desktop/ui/src/boardDocument.ts). Este conserva objetos, trazos, grupos y conexiones para que el asistente pueda interpretar tanto las ediciones manuales como las órdenes de voz.
+
 - Los fotogramas usados para reconocer las manos se procesan localmente. OBS y Zoom pueden recibir la imagen compuesta cuando eliges presentar.
 - Mientras la transcripción está activa, el audio del micrófono se envía a Soniox. Las solicitudes de diseño a OpenAI pueden incluir el texto de la orden y un resumen del diagrama y de su memoria. El audio y el vídeo siguen rutas distintas.
 - En Windows, Voice Bridge protege ambas claves con DPAPI en el perfil del usuario. El historial de actividad guarda hasta 30 registros en el almacenamiento local del navegador, con almacenamiento de sesión como alternativa. Los registros pueden incluir frases y contexto del diagrama. **Clear history** borra ese registro. En la vista de desarrollo, el borrador y su memoria se guardan en el almacenamiento de sesión de la pestaña.

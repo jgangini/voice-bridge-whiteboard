@@ -1,4 +1,4 @@
-import { emptyDiagram, type Diagram } from "./boardScene";
+import { emptyDiagram, type Diagram } from "./boardDocument";
 
 export const legacyServiceDiagram: Diagram = {
   ...emptyDiagram,

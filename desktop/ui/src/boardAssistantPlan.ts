@@ -1,10 +1,9 @@
 import type { BoardAssistResult } from "./bridge";
 import { boardHeight, boardWidth, defaultIconSize, toPixels, type Point } from "./boardGeometry";
-import { boardIconProvider, diagramNodeLabel, isBoardIcon, normalizeOciSpeech, resolveDiagramIcon, type BoardIcon } from "./boardIcons";
+import { catalogVoiceService, boardIconProvider, diagramNodeLabel, isBoardIcon, normalizeOciSpeech, resolveDiagramIcon, type BoardIcon } from "./boardIcons";
 import { boardItems, boardLabel, isGroupOutline, isIconItem, itemSize, maxBoardText, serviceItem, type BoardGroup, type BoardItem, type BoardLink, type BoardObject, type ExtraObject } from "./boardObjects";
-import type { Diagram } from "./boardScene";
+import type { Diagram } from "./boardDocument";
 import { placeBoardGroup } from "./boardGroupLayout";
-import { exactVoiceService } from "./boardVoiceServices";
 import type { BoardMemory, TurnReferences } from "./boardMemory";
 import { boardLocationKind, sameBoardLocation } from "./boardRegions";
 import { instanceLabel, readServiceInstance } from "./boardServiceInstances";
@@ -24,7 +23,7 @@ function cleanLabel(value: unknown) {
   const text = value.slice(0, maxBoardText * 4).replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, " ")
     .replace(/\s+/g, " ").trim();
   const short = [...text].slice(0, maxBoardText).join("").trim();
-  return text.length > short.length && (exactVoiceService(text) || readServiceInstance(text)?.tag) ? text : short;
+  return text.length > short.length && (catalogVoiceService(text) || readServiceInstance(text)?.tag) ? text : short;
 }
 
 function labelKey(label: string) {
@@ -34,7 +33,7 @@ function labelKey(label: string) {
 function nodeKey(label: string) {
   const instance = readServiceInstance(label);
   if (instance?.tag) return labelKey(instanceLabel(instance.service.name, instance.tag));
-  return labelKey(exactVoiceService(label)?.name ?? normalizeOciSpeech(label));
+  return labelKey(catalogVoiceService(label)?.name ?? normalizeOciSpeech(label));
 }
 
 export function describesBoardGroup(text: string) {
@@ -49,7 +48,7 @@ function readNode(value: unknown, preserveLabel: boolean): { label: string; icon
   const label = cleanLabel(value.label);
   const icon = value.icon;
   if (!label || (icon !== null && !isBoardIcon(icon))) return;
-  const service = exactVoiceService(label);
+  const service = catalogVoiceService(label);
   if (service) return { label: preserveLabel ? label : service.name, icon: service.icon };
   const instance = readServiceInstance(label, icon && boardIconProvider(icon) || undefined);
   if (instance?.tag) return { label, icon: instance.service.icon };

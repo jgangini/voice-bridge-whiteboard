@@ -1,8 +1,7 @@
 import { useCallback, useRef } from "react";
-import { defaultBoardIcon, findBoardIcon, iconInfo, spokenVoiceService, type BoardIcon } from "./boardIcons";
+import { catalogVoiceService, defaultBoardIcon, findBoardIcon, iconInfo, spokenVoiceService, type BoardIcon } from "./boardIcons";
 import { isObjectVoiceCommand, spokenBoardInsertion, spokenIconName, type BoardItem } from "./boardObjects";
-import { exactVoiceService } from "./boardVoiceServices";
-import type { Point } from "./boardScene";
+import type { Point } from "./boardGeometry";
 import type { HandPlacementTool } from "./handGestures";
 import type { CloudProvider } from "./boardCloudServices";
 
@@ -88,7 +87,7 @@ export function useBoardIconPlacement(
     if (!request) return false;
     const { name, icon, at, autoPlace, replaceId } = request;
     if (!design(name, replaceId ?? `gesture-${++sequence.current}`, at, icon, autoPlace, text)) return true;
-    noteActivity(`Designing icon: ${exactVoiceService(name)?.name ?? (icon ? iconInfo(icon).name : name)}…`);
+    noteActivity(`Designing icon: ${catalogVoiceService(name)?.name ?? (icon ? iconInfo(icon).name : name)}…`);
     consume(active);
     return true;
   }

@@ -1,26 +1,14 @@
 import { orthogonalRoute, type LinkBounds } from "./boardLinkRouting";
-import { connectorGap, boardHeight, boardLabelFontSize, boardWidth, hitsShape, hitsTriangle, defaultIconSize, iconBoundary, iconCaptionLines, serviceMark, serviceMetrics, toPixels, type Point, type Shape } from "./boardGeometry";
+import { connectorGap, boardHeight, boardLabelFontSize, boardWidth, hitsShape, hitsTriangle, defaultIconSize, iconBoundary, iconCaptionLines, serviceMark, serviceMetrics, toPixels, type Point } from "./boardGeometry";
 import { boardIcons, defaultBoardIcon, findBoardIcon, isBoardIcon, type BoardIcon } from "./boardIcons";
 import type { BoardColor } from "./boardColors";
 import { boardServiceInstance, readServiceInstance, serviceTagKey } from "./boardServiceInstances";
+import type { Arrow, BoardGroup, BoardLink, BoardObject, Card, ExtraObject, IdentifiedShape, Service, Positioned } from "./boardDocument";
 export type { BoardColor } from "./boardColors";
+export type { Arrow, BoardGroup, BoardLink, BoardObject, Card, ExtraObject, IdentifiedShape, Service } from "./boardDocument";
 
-export type Service = "aidp" | "storage";
 export const names = { aidp: boardIcons.aidp.name, storage: boardIcons.storage.name };
-export type Card = { id: Service; at: Point; text?: string; size?: number; icon?: Service };
-export type Arrow = { from: Service; to: Service; via?: Point; animated?: boolean };
-export type BoardLink = { id: string; from: string; to: string; via?: Point; animated?: boolean };
-export type BoardGroup = { id: string; label: string; members: string[] };
-export type IdentifiedShape = Shape & { id: string; color?: BoardColor };
 export type GroupOutline = Extract<IdentifiedShape, { width: number }> & { groupLabel: string };
-type Positioned = { id: string; center: Point };
-export type ExtraObject = Positioned & (
-  | { kind: "triangle"; width: number; height: number; color?: BoardColor }
-  | { kind: "line"; length: number; angle: number; color?: BoardColor }
-  | { kind: "text"; text: string; size: number; color?: BoardColor }
-  | { kind: "icon"; icon: BoardIcon; size: number; text?: string }
-);
-export type BoardObject = IdentifiedShape | ExtraObject;
 export type ServiceItem = Positioned & { kind: "service"; service: Service; text: string; size: number; icon: Service };
 export type ConnectionItem = Positioned & { kind: "connection"; route: Point[]; label: string; via?: Point; animated: boolean } & (
   | { linkType: "service"; from: Service; to: Service }

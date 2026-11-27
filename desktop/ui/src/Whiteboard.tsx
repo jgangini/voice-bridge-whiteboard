@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useBoardCapture, type CameraStatus } from "./useBoardCapture";
 import { BoardDiagram } from "./BoardDiagram";
-import type { Diagram, Point } from "./boardScene";
+import type { Diagram, Point } from "./boardDocument";
 import { useBoardDrawing } from "./useBoardDrawing";
 import { BoardDrawingSurface } from "./BoardDrawingSurface";
 import { routeBoardPhrase } from "./boardVoiceRouting";

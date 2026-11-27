@@ -2,7 +2,7 @@ import { legacyServiceDiagram } from "./boardTestFixtures";
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { App, tabFromHash } from "./App";
-import { emptyDiagram } from "./boardScene";
+import { emptyDiagram } from "./boardDocument";
 import { BoardDiagram } from "./BoardDiagram";
 import { eraserRadius, toPixels } from "./boardGeometry";
 import { boardExample } from "./boardExamples";

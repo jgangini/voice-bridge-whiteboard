@@ -29,3 +29,5 @@ cargo test --locked --manifest-path desktop/ui/src-tauri/Cargo.toml
 ```
 
 Abre el instalador NSIS generado en `target/distribution/`. Desde Inicio, abre **Voice Bridge Whiteboard**, dibuja una figura y comprueba que la configuración muestre las claves de dictado y del asistente. El host de audio, los cables virtuales y Docker pertenecen al recorrido del traductor.
+
+Compila el instalador desde un clon limpio de Git. El empaquetado comprueba `desktop/ui/public` y se detiene si encuentra archivos locales ajenos al repositorio, incluidos los ignorados por Git. Puedes usar arte opcional en tu copia de desarrollo.
