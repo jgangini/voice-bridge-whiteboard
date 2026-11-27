@@ -42,6 +42,7 @@ test("Settings remembers the Whiteboard model and compatible effort beneath the 
     localStorage.setItem(effortKey, "retired-effort");
     const first = render(<App send={send} startTab="settings" />);
     const controls = screen.getByRole("region", { name: "Settings controls" });
+    expect(controls.tabIndex).toBe(0);
     const section = within(controls).getByRole("region", { name: "Whiteboard AI Assistant" });
     const project = within(controls).getByRole("region", { name: "Soniox Project API" });
     expect(project.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

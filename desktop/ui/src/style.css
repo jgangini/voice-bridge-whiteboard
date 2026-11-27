@@ -78,8 +78,22 @@ a:hover { color: var(--text); }
 .nav-switch:hover:not(:disabled) > span { border-color: var(--text); }
 #root:has(.settings-view:not([hidden])) { height: 100dvh; }
 main:has(> .settings-view:not([hidden])) { min-height: 0; }
-.settings-view:not([hidden]) { min-height: 0; overflow: auto; }
-.frame--settings { min-width: 0; width: min(100%, 52rem); }
+.settings-view:not([hidden]) { display: grid; grid-template-rows: minmax(0, 1fr); min-height: 0; }
+.frame--settings {
+  --settings-padding: 1.6rem;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(100%, 52rem);
+  min-width: 0;
+  padding-top: var(--settings-padding);
+}
+.frame--settings > .panel-header { padding-inline: var(--settings-padding); }
+.settings-fields {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: 0 var(--settings-padding) var(--settings-padding);
+}
+.settings-fields:focus-visible { outline-offset: -3px; }
 .primary-pane { min-width: 0; padding: 1.6rem; }
 #assistant-title { font-size: 1.2rem; margin-bottom: .85rem; }
 .panel-header p { margin-top: .45rem; }
@@ -179,6 +193,7 @@ button.primary:hover:not(:disabled) { background: var(--primary-hover); }
 
 @media (max-width: 710px) {
   .primary-pane { padding: 1.2rem; }
+  .frame--settings { --settings-padding: 1.2rem; }
 }
 @media (max-width: 435px) {
   .field-action { gap: .5rem; }
